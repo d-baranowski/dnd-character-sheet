@@ -18,11 +18,11 @@
     "appId": "net.devtales.dnd-character-sheet",
     "files": [
       "dist/",
-      "node_modules/",
       "app.html",
       "main.prod.js",
       "main.prod.js.map",
-      "package.json"
+      "package.json",
+      "!node_modules/**/*"
     ],
     "dmg": {
       "contents": [
