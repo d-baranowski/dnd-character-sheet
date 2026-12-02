@@ -5,6 +5,23 @@
   src: url("/resources/fonts/Zelda.otf");
 }
 
+// Most <foreignObject>s on the sheet have no width/height. Chromium 66
+// (Electron 3) still painted their content; current Chromium sizes them to
+// 0x0 and paints nothing. Give them the whole SVG viewport, let content
+// overflow, and keep hit-testing to the content so the empty area does not
+// swallow clicks meant for the shapes underneath.
+foreignObject:not([width]) {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+
+  > * {
+    width: max-content;
+    pointer-events: auto;
+  }
+}
+
 .fire {
   g {
     transition: fill 0.5s ease-out;

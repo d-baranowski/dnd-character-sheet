@@ -1,9 +1,8 @@
 import React from 'react';
-import electron from 'electron';
 import { ReactSVGPanZoom } from 'react-svg-pan-zoom';
 import SvgFilters from '../../svg-style/SvgFilters';
 
-const { remote } = electron;
+const remote = require('@electron/remote');
 
 class PanZoom extends React.PureComponent {
   constructor() {
@@ -21,10 +20,7 @@ class PanZoom extends React.PureComponent {
 
   resizeToBounds() {
     setTimeout(() => {
-      const bounds = remote
-        .getCurrentWindow()
-        .webContents.getOwnerBrowserWindow()
-        .getContentBounds();
+      const bounds = remote.getCurrentWindow().getContentBounds();
       this.setState({
         width: bounds.width,
         height: bounds.height

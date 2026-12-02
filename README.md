@@ -20,51 +20,25 @@ https://www.youtube.com/watch?v=4BCLUY1GEWU&list=PLxEsTDd6C5F4nDbgDgNLImzM1Ck_bN
 Your operating system will warn you against installing it because I didnt bother signing the application.   
 ## Run
 
-Start the app in the `dev` environment. This starts the renderer process in [**hot-module-replacement**](https://webpack.js.org/guides/hmr-react/) mode and starts a webpack dev server that sends hot updates to the renderer process:
+Requires Node 20+ and [pnpm](https://pnpm.io).
 
 ```bash
-$ npm run dev
-```
-
-Alternatively, you can run the renderer and main processes separately. This way, you can restart one process without waiting for the other. Run these two commands **simultaneously** in different console tabs:
-
-```bash
-$ npm run start-renderer-dev
-$ npm run start-main-dev
+$ pnpm install
+$ pnpm dev     # webpack-dev-server for the renderer (live reload) + Electron main process
+$ pnpm build   # production bundles: app/main.prod.js and app/dist/
+$ pnpm start   # builds, then runs the built app (pass a .dnd path to open it: pnpm start path/to/file.dnd)
 ```
 
 ## Packaging
 
-To package apps for the local platform:
+To package an unsigned arm64 macOS app (`release/mac-arm64/dnd-character-sheet.app` and a `.dmg` in `release/`):
 
 ```bash
-$ npm run package
+$ pnpm package
 ```
 
-To package apps for all platforms:
-
-First, refer to [Multi Platform Build](https://www.electron.build/multi-platform-build) for dependencies.
-
-Then,
+:bulb: You can debug your production build with devtools by setting the `DEBUG_PROD` env variable:
 ```bash
-$ npm run package-all
-```
-
-To package apps with options:
-
-```bash
-$ npm run package -- --[option]
-```
-
-To run End-to-End Test
-
-```bash
-$ npm run build
-$ npm run test-e2e
-```
-
-:bulb: You can debug your production build with devtools by simply setting the `DEBUG_PROD` env variable:
-```bash
-DEBUG_PROD=true npm run package
+DEBUG_PROD=true pnpm package
 ```
 

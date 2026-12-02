@@ -5,7 +5,7 @@
  * electron renderer process from here and communicate with the other processes
  * through IPC.
  *
- * When running `npm run build` or `npm run build-main`, this file is compiled to
+ * When running `pnpm build` or `pnpm build-main`, this file is compiled to
  * `./app/main.prod.js` using webpack. This gives us some performance wins.
  *
  * @flow
@@ -13,12 +13,37 @@
 import { app, BrowserWindow, ipcMain } from 'electron';
 import MenuBuilder from './menu';
 import FileManager from './FileManager';
-import appEventsHandler from './appEventsHandler';
 
-const path = require('path');
+const fs = require('fs');
+const remoteMain = require('@electron/remote/main');
+
+remoteMain.initialize();
 
 let mainWindow = null;
-const { autoUpdater } = require('electron-updater');
+
+// Only check for updates in a packaged build, and never let a missing or
+// unreachable update feed crash the app.
+const getAutoUpdater = () => {
+  if (!app.isPackaged) return null;
+  try {
+    return require('electron-updater').autoUpdater;
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+};
+const autoUpdater = getAutoUpdater();
+
+// The first argv entry that names an existing .dnd file, if any.
+const findCharacterFileArg = argv =>
+  argv
+    .slice(1)
+    .find(
+      arg =>
+        typeof arg === 'string' &&
+        arg.toLowerCase().endsWith('.dnd') &&
+        fs.existsSync(arg)
+    );
 
 if (process.env.NODE_ENV === 'production') {
   const sourceMapSupport = require('source-map-support');
@@ -29,34 +54,26 @@ if (
   process.env.NODE_ENV === 'development' ||
   process.env.DEBUG_PROD === 'true'
 ) {
-  require('electron-debug')();
   const path = require('path');
   const p = path.join(__dirname, '..', 'app', 'node_modules');
   require('module').globalPaths.push(p);
 }
-
-const installExtensions = async () => {
-  const installer = require('electron-devtools-installer');
-  const forceDownload = !!process.env.UPGRADE_EXTENSIONS;
-  const extensions = ['REACT_DEVELOPER_TOOLS', 'REDUX_DEVTOOLS'];
-
-  return Promise.all(
-    extensions.map(name => installer.default(installer[name], forceDownload))
-  ).catch(console.log);
-};
 
 /**
  * Add event listeners...
  */
 
 // when the update has been downloaded and is ready to be installed, notify the BrowserWindow
-autoUpdater.on('update-downloaded', info => {
-  mainWindow.webContents.send('updateReady');
-});
+if (autoUpdater) {
+  autoUpdater.on('update-downloaded', () => {
+    if (mainWindow) mainWindow.webContents.send('updateReady');
+  });
+  autoUpdater.on('error', err => console.error('autoUpdater:', err.message));
+}
 
 // when receiving a quitAndInstall signal, quit and install the new version ;)
-ipcMain.on('quitAndInstall', (event, arg) => {
-  autoUpdater.quitAndInstall();
+ipcMain.on('quitAndInstall', () => {
+  if (autoUpdater) autoUpdater.quitAndInstall();
 });
 
 app.on('window-all-closed', () => {
@@ -68,12 +85,10 @@ app.on('window-all-closed', () => {
 });
 
 app.on('ready', async () => {
-  autoUpdater.checkForUpdates();
-  if (
-    process.env.NODE_ENV === 'development' ||
-    process.env.DEBUG_PROD === 'true'
-  ) {
-    await installExtensions();
+  if (autoUpdater) {
+    autoUpdater.checkForUpdates().catch(err => {
+      console.error('autoUpdater:', err.message);
+    });
   }
 
   mainWindow = new BrowserWindow({
@@ -81,9 +96,13 @@ app.on('ready', async () => {
     width: 1024,
     height: 728,
     webPreferences: {
-      webSecurity: false
+      webSecurity: false,
+      // The renderer uses require('electron'), @electron/remote and Node APIs
+      nodeIntegration: true,
+      contextIsolation: false
     }
   });
+  remoteMain.enable(mainWindow.webContents);
 
   const fileManager = new FileManager(mainWindow);
 
@@ -104,17 +123,24 @@ app.on('ready', async () => {
     if (!mainWindow) {
       throw new Error('"mainWindow" is not defined');
     }
-    mainWindow.show();
-    mainWindow.focus();
+    // ELECTRON_SHOW_INACTIVE=1 shows the window without taking focus
+    if (process.env.ELECTRON_SHOW_INACTIVE) {
+      mainWindow.showInactive();
+    } else {
+      mainWindow.show();
+      mainWindow.focus();
+    }
   });
+
+  const characterFile = findCharacterFileArg(process.argv);
+  if (characterFile) {
+    mainWindow.webContents.once('did-finish-load', () => {
+      fileManager.openFile([characterFile]);
+    });
+  }
 
   mainWindow.on('closed', () => {
     clearInterval(autoSaveInterval);
     mainWindow = null;
   });
-
-  if (path.parse(process.argv[1])) {
-    const filePath = path.parse(process.argv[1]);
-    fileManager.openFile([path.join(filePath.dir, filePath.base)]);
-  }
 });

@@ -33,7 +33,7 @@ export default class MenuBuilder {
   }
 
   setupDevelopmentEnvironment() {
-    this.mainWindow.openDevTools();
+    this.mainWindow.webContents.openDevTools();
     this.mainWindow.webContents.on('context-menu', (e, props) => {
       const { x, y } = props;
 
@@ -41,7 +41,7 @@ export default class MenuBuilder {
         {
           label: 'Inspect element',
           click: () => {
-            this.mainWindow.inspectElement(x, y);
+            this.mainWindow.webContents.inspectElement(x, y);
           }
         }
       ]).popup(this.mainWindow);
@@ -107,7 +107,7 @@ export default class MenuBuilder {
           label: 'Toggle Developer Tools',
           accelerator: 'Alt+Command+I',
           click: () => {
-            this.mainWindow.toggleDevTools();
+            this.mainWindow.webContents.toggleDevTools();
           }
         }
       ]
@@ -152,12 +152,17 @@ export default class MenuBuilder {
           {
             label: '&Open',
             accelerator: 'Ctrl+O',
-            click: () => {
-              const path = dialog.showOpenDialog({
-                properties: ['openFile'],
-                filters: [{ name: 'Character', extensions: ['dnd'] }]
-              });
-              this.fileManager.openFile(path);
+            click: async () => {
+              const { canceled, filePaths } = await dialog.showOpenDialog(
+                this.mainWindow,
+                {
+                  properties: ['openFile'],
+                  filters: [{ name: 'Character', extensions: ['dnd'] }]
+                }
+              );
+              if (!canceled) {
+                this.fileManager.openFile(filePaths);
+              }
             }
           },
           {
@@ -207,7 +212,7 @@ export default class MenuBuilder {
                   label: 'Toggle &Developer Tools',
                   accelerator: 'Alt+Ctrl+I',
                   click: () => {
-                    this.mainWindow.toggleDevTools();
+                    this.mainWindow.webContents.toggleDevTools();
                   }
                 }
               ]

@@ -9,10 +9,6 @@
     "email": "dan@devtales.net",
     "url": "https://github.com/d-baranowski/dnd-character-sheet"
   },
-  "scripts": {
-    "electron-rebuild": "node -r babel-register ../internals/scripts/ElectronRebuild.js",
-    "postinstall": "npm run electron-rebuild"
-  },
   "license": "MIT",
   "dependencies": {}
 }
