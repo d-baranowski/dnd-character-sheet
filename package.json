@@ -8,7 +8,7 @@
     "build-main": "cross-env NODE_ENV=production webpack --config webpack.config.main.prod.js",
     "build-renderer": "cross-env NODE_ENV=production webpack --config webpack.config.renderer.prod.js",
     "dev": "cross-env START_HOT=1 NODE_ENV=development webpack serve --config webpack.config.renderer.dev.js",
-    "start-main-dev": "cross-env HOT=1 NODE_ENV=development electron -r @babel/register ./app/main.dev.js",
+    "start-main-dev": "cross-env NODE_ENV=development webpack --config webpack.config.main.prod.js --mode development && cross-env HOT=1 NODE_ENV=development electron ./app/",
     "prestart": "pnpm build",
     "start": "cross-env NODE_ENV=production electron ./app/",
     "package": "pnpm build && electron-builder --mac --arm64 --publish never"
@@ -96,7 +96,6 @@
     "@babel/preset-env": "^7.29.0",
     "@babel/preset-flow": "^7.27.0",
     "@babel/preset-react": "^7.27.0",
-    "@babel/register": "^7.28.0",
     "babel-loader": "^10.1.1",
     "babel-plugin-add-module-exports": "^1.0.4",
     "concurrently": "^10.1.0",

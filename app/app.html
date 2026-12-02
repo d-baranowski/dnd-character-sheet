@@ -30,9 +30,12 @@
             : './dist/renderer.prod.js'
         );
 
+        // webpack-dev-server rejects cross-site no-cors script requests (403),
+        // so fetch the dev bundle in CORS mode
+        const crossOrigin = process.env.HOT ? ' crossorigin' : '';
         document.write(
           scripts
-            .map(script => `<script defer src="${script}"><\/script>`)
+            .map(script => `<script defer${crossOrigin} src="${script}"><\/script>`)
             .join('')
         );
       }
