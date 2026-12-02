@@ -4,19 +4,32 @@ import { Provider } from 'react-redux';
 import { ConnectedRouter } from 'react-router-redux';
 import Routes from './routes/routes';
 import CampFire from './form/CampFire';
+import DiceOverlay from './dice/DiceOverlay';
+import DicePanel from './dice/DicePanel';
+import ModeToggle from './dice/ModeToggle';
+import TextReader from './dice/TextReader';
 
 export default class Root extends Component<Props> {
-  componentDidMount() {
-    window.store = this.props.store;
-    document.store = this.props.store;
+  constructor(props) {
+    super(props);
+    // Set before children mount: DiceOverlay and the control API read it in
+    // their componentDidMount, which runs before this component's.
+    window.store = props.store;
+    document.store = props.store;
   }
 
   render() {
     return (
       <Provider store={this.props.store}>
-        <ConnectedRouter history={this.props.history}>
-          <Routes />
-        </ConnectedRouter>
+        <React.Fragment>
+          <ConnectedRouter history={this.props.history}>
+            <Routes />
+          </ConnectedRouter>
+          <ModeToggle />
+          <TextReader />
+          <DicePanel />
+          <DiceOverlay />
+        </React.Fragment>
       </Provider>
     );
   }

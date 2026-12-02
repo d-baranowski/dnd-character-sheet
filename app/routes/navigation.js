@@ -1,11 +1,17 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { togglePage } from '../home-page/desk/deskState';
+import { withOpenPages } from '../home-page/desk/Desk';
+
+const toggle = path => event => {
+  event.preventDefault();
+  togglePage(path);
+};
 import { connect } from 'react-redux';
 import styles from './navigation.scss';
 import classNames from 'classnames';
 import spellSlotsPerClass from '../home-page/character-sheet/spells/spellSlotsPerClass';
 
-const Navigation = ({ location, classesWithSpellsSlots }) => (
+const Navigation = ({ openPages, classesWithSpellsSlots }) => (
   <React.Fragment>
     <svg height="0" width="0">
       <defs>
@@ -69,67 +75,67 @@ const Navigation = ({ location, classesWithSpellsSlots }) => (
         <li
           style={{
             strokeWidth: 2,
-            fill: 'white',
+            fill: openPages.indexOf(`/`) !== -1 ? 'white' : '#d2d2d2',
             stroke: 'black',
-            zIndex: location === `/` ? 100 : 10
+            zIndex: openPages.indexOf(`/`) !== -1 ? 100 : 10
           }}
         >
-          <Link to="/">
+          <a href="#/" onClick={toggle('/')} title="Show or hide this page">
             <span>Stats</span>
             <svg viewBox="0 0 122 40">
               <use xlinkHref="#tab-shape" />
             </svg>
-          </Link>
+          </a>
         </li>
         <li
           style={{
             strokeWidth: 2,
-            fill: 'white',
+            fill: openPages.indexOf(`/equipment`) !== -1 ? 'white' : '#d2d2d2',
             stroke: 'black',
-            zIndex: location === `/equipment` ? 100 : 9
+            zIndex: openPages.indexOf(`/equipment`) !== -1 ? 100 : 9
           }}
         >
-          <Link to="/equipment">
+          <a href="#/equipment" onClick={toggle('/equipment')} title="Show or hide this page">
             <span>Inventory</span>
             <svg viewBox="0 0 122 40">
               <use xlinkHref="#tab-shape" />
             </svg>
-          </Link>
+          </a>
         </li>
         <li
           style={{
             strokeWidth: 2,
-            fill: 'white',
+            fill: openPages.indexOf(`/background`) !== -1 ? 'white' : '#d2d2d2',
             stroke: 'black',
-            zIndex: location === `/background` ? 100 : 8
+            zIndex: openPages.indexOf(`/background`) !== -1 ? 100 : 8
           }}
         >
-          <Link to="/background">
+          <a href="#/background" onClick={toggle('/background')} title="Show or hide this page">
             <span>Depiction</span>
             <svg viewBox="0 0 122 40">
               <use xlinkHref="#tab-shape" />
             </svg>
-          </Link>
+          </a>
         </li>
         {classesWithSpellsSlots.map((magicUser, index) => (
           <li
             key={magicUser}
             style={{
               strokeWidth: 2,
-              fill: 'white',
+              fill: openPages.indexOf(`/spells-of-${magicUser}`) !== -1 ? 'white' : '#d2d2d2',
               stroke: 'black',
               zIndex:
-                location === `/spells-of-${magicUser}`
+                openPages.indexOf(`/spells-of-${magicUser}`) !== -1
                   ? 100
                   : classesWithSpellsSlots.length - index + 3
             }}
           >
-            <Link to={`/spells-of-${magicUser}`}>
+            <a href="#" onClick={toggle(`/spells-of-${magicUser}`)} title="Show or hide this page">
               <span>{magicUser}</span>
               <svg viewBox="0 0 122 40">
                 <use xlinkHref="#tab-shape" />
               </svg>
-            </Link>
+            </a>
           </li>
         ))}
       </ul>
@@ -149,9 +155,8 @@ const mapStateToProps = state => {
     .map(([key]) => key);
 
   return {
-    location: state.router.location.pathname,
     classesWithSpellsSlots
   };
 };
 
-export default connect(mapStateToProps, () => ({}))(Navigation);
+export default withOpenPages(connect(mapStateToProps, () => ({}))(Navigation));

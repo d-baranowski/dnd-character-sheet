@@ -29,6 +29,31 @@ $ pnpm build   # production bundles: app/main.prod.js and app/dist/
 $ pnpm start   # builds, then runs the built app (pass a .dnd path to open it: pnpm start path/to/file.dnd)
 ```
 
+## Dice, play mode and remote control
+
+- **Play / Edit** (top centre, Cmd+E): in play mode click a skill, save, ability,
+  initiative or attack to roll it (Shift = advantage, Option = disadvantage); in
+  edit mode clicks open the editors as before.
+- **Dice panel** (d20 button, top right): roll buttons for the open pages, any
+  dice notation, volume and mute.
+- **Pages**: the tabs at the bottom toggle pages; open several and pan between
+  them (two-finger scroll pans, pinch zooms, Cmd+0 fits everything).
+
+The running app listens on `127.0.0.1:47823` (`DND_CONTROL_PORT` to change it):
+
+```bash
+pnpm dnd attack rapier --adv     # 3D attack roll + damage
+pnpm dnd check persuasion
+pnpm dnd save dex
+pnpm dnd roll 2d6+3 Fireball
+pnpm dnd damage 7 slashing       # hit effects; `pnpm dnd heal 5`
+pnpm dnd status
+```
+
+`mcp/server.mjs` exposes the same as MCP tools (`get_character`, `roll_attack`,
+`roll_check`, `roll_dice`, `apply_damage`, `heal`); `.mcp.json` registers it for
+Claude Code in this repo.
+
 ## Packaging
 
 To package an unsigned arm64 macOS app (`release/mac-arm64/dnd-character-sheet.app` and a `.dmg` in `release/`):

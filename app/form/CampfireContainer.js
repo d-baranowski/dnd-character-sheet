@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 import CampFire from './CampFire';
-import { Button } from 'semantic-ui-react';
 import { connect } from 'react-redux';
 
 class CampfireContainer extends Component {
@@ -64,46 +63,30 @@ class CampfireContainer extends Component {
         />
         <div
           ref={this.setWrapperRef}
-          className="transition-position no-select"
-          style={{
-            display: 'flex',
-            position: 'fixed',
-            top: 75,
-            right: this.state.showConfirmation ? 10 : -400,
-            zIndex: 1,
-            padding: 10,
-            background: 'white',
-            boxShadow: 'rgb(204, 204, 204) 0px 1px 2px'
-          }}
+          className={`dnd-rest-prompt no-select ${this.state.showConfirmation ? 'on' : ''}`}
         >
-          <p
-            style={{
-              margin: 0,
-              padding: 0,
-              marginRight: 5,
-              lineHeight: '28px'
-            }}
-          >
-            Do you want to take a long rest?
-          </p>
-          <Button
-            onClick={() => {
-              this.setState({ showConfirmation: false });
-            }}
-            size="mini"
-            color="red"
-          >
-            No
-          </Button>
-          <Button
-            onClick={() => {
-              this.showFireOverlay();
-            }}
-            size="mini"
-            color="blue"
-          >
-            Yes
-          </Button>
+          <div className="dnd-rest-title">Long rest</div>
+          <p>Take a long rest? Restores hit points, half your hit dice and spell slots.</p>
+          <div className="dnd-rest-actions">
+            <button
+              type="button"
+              className="dnd-rest-no"
+              onClick={() => {
+                this.setState({ showConfirmation: false });
+              }}
+            >
+              Not now
+            </button>
+            <button
+              type="button"
+              className="dnd-rest-yes"
+              onClick={() => {
+                this.showFireOverlay();
+              }}
+            >
+              Rest
+            </button>
+          </div>
         </div>
         <div style={{ display: 'none', opacity: 0 }} id="fire-overlay" />
       </div>

@@ -4,6 +4,7 @@ import { connect } from 'react-redux';
 import { openDrawer, closeDrawer } from './state/menuDrawerActions';
 import { drawerRoutes } from './drawerRoute';
 import styles from './MenuDrawer.css';
+import { DeskContext } from '../character-sheet/PanZoom';
 
 class TemporaryDrawer extends React.Component {
   state = {
@@ -31,6 +32,15 @@ class TemporaryDrawer extends React.Component {
   }
 
   render() {
+    // A page on the desk: the desk's own drawer serves every page.
+    return (
+      <DeskContext.Consumer>
+        {desk => (desk ? <React.Fragment>{this.props.children}</React.Fragment> : this.renderDrawer())}
+      </DeskContext.Consumer>
+    );
+  }
+
+  renderDrawer() {
     const { setOpen, isOpen, route, childProps } = this.props;
     const { hasSearchBar } = childProps || {};
     const ActiveRoute = drawerRoutes[route] ? drawerRoutes[route] : () => null;

@@ -1,13 +1,17 @@
 .featsContainer {
   overflow: hidden;
-  padding: 15px;
+  padding: 12px 14px;
   max-height: 520px;
 }
 
+/* Same serif and size as the sheet's other handwritten-style boxes. */
 .featHeader {
-  font-weight: bolder;
-  font-size: 15px;
-  line-height: 21px;
+  font-family: 'Scala Sans Offc', 'Times New Roman', Georgia, serif;
+  font-weight: normal;
+  font-size: 13px;
+  line-height: 20px;
+  color: #1a1a1a;
+  border-bottom: 1px dotted #c9c9c9;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -15,5 +19,6 @@
 }
 
 .featHeader:hover {
-  color: rgb(0,186,255)
+  color: #0077a8;
+  text-shadow: 0 0 6px rgba(0, 186, 255, 0.35);
 }

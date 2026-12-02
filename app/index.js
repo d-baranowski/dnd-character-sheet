@@ -4,6 +4,7 @@ import Root from './Root';
 import { history } from './state/store/configureStore';
 import store from './state/store/store';
 import './app.global.scss';
+import './paper-ui.global.scss';
 
 const globalStore = store;
 

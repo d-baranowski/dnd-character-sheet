@@ -13,13 +13,35 @@
 import { app, BrowserWindow, ipcMain } from 'electron';
 import MenuBuilder from './menu';
 import FileManager from './FileManager';
+import { startControlServer } from './controlServer';
 
 const fs = require('fs');
 const remoteMain = require('@electron/remote/main');
 
 remoteMain.initialize();
 
+// Dice sounds play without a click first (rolls can come from the CLI/MCP).
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
 let mainWindow = null;
+let fileManager = null;
+let pageLoaded = false;
+// A .dnd opened from Finder before the window exists.
+let pendingOpenFile = null;
+
+const openCharacterFile = filePath => {
+  if (fileManager && pageLoaded) {
+    fileManager.openFile([filePath]);
+  } else {
+    pendingOpenFile = filePath;
+  }
+};
+
+// macOS: double-clicking a .dnd in Finder, or dropping it on the Dock icon.
+app.on('open-file', (event, filePath) => {
+  event.preventDefault();
+  openCharacterFile(filePath);
+});
 
 // Only check for updates in a packaged build, and never let a missing or
 // unreachable update feed crash the app.
@@ -104,7 +126,8 @@ app.on('ready', async () => {
   });
   remoteMain.enable(mainWindow.webContents);
 
-  const fileManager = new FileManager(mainWindow);
+  fileManager = new FileManager(mainWindow);
+  startControlServer(() => mainWindow);
 
   const autoSaveInterval = setInterval(() => {
     if (fileManager.savePath) {
@@ -132,15 +155,27 @@ app.on('ready', async () => {
     }
   });
 
-  const characterFile = findCharacterFileArg(process.argv);
-  if (characterFile) {
-    mainWindow.webContents.once('did-finish-load', () => {
-      fileManager.openFile([characterFile]);
-    });
-  }
+  const characterFile = pendingOpenFile || findCharacterFileArg(process.argv);
+  pendingOpenFile = null;
+  let firstLoad = true;
+  mainWindow.webContents.on('did-finish-load', () => {
+    pageLoaded = true;
+    // On a reload the page starts empty while savePath still points at the
+    // character's file: load it again, or the next autosave would overwrite
+    // the file with a blank sheet.
+    const file = pendingOpenFile || (firstLoad ? characterFile : fileManager.savePath);
+    firstLoad = false;
+    pendingOpenFile = null;
+    if (file) fileManager.openFile([file]);
+  });
+  mainWindow.webContents.on('did-start-loading', () => {
+    pageLoaded = false;
+  });
 
   mainWindow.on('closed', () => {
     clearInterval(autoSaveInterval);
     mainWindow = null;
+    fileManager = null;
+    pageLoaded = false;
   });
 });
