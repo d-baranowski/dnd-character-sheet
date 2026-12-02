@@ -29,7 +29,7 @@ class HitPoints extends React.PureComponent {
 
     return (
       <g>
-        <g filter={isHovered && 'url(#sofGlow)'}>
+        <g filter={isHovered ? 'url(#sofGlow)' : undefined}>
           <g transform="matrix(1.33333 0 0 -1.33333 0 1056)">
             <path
               id="currentHitPointsFill"

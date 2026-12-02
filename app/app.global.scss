@@ -1,10 +1,5 @@
 @import '~semantic-ui-css/semantic.css';
 
-@font-face {
-  font-family: "Zelda";
-  src: url("/resources/fonts/Zelda.otf");
-}
-
 // Most <foreignObject>s on the sheet have no width/height. Chromium 66
 // (Electron 3) still painted their content; current Chromium sizes them to
 // 0x0 and paints nothing. Give them the whole SVG viewport, let content

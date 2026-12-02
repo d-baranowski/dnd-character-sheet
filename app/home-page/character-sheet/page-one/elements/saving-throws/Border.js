@@ -18,7 +18,7 @@ class Border extends React.PureComponent {
     return (
       <g>
         <g transform={this.props.transform}>
-          <g filter={isHovered && 'url(#hardGlow)'}>
+          <g filter={isHovered ? 'url(#hardGlow)' : undefined}>
             <g transform="matrix(1.33333 0 0 -1.33333 0 1056)">
               <path
                 id="SavingThrowsBorders"

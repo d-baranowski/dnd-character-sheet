@@ -42,9 +42,7 @@ const reducerMutator = reducer => (state, action) => {
       (isProficient ? proficiency : 0);
   });
 
-  mutatedState.savingThrows = savingThrowsModifiers;
-
-  return mutatedState;
+  return { ...mutatedState, savingThrows: savingThrowsModifiers };
 };
 
 export default reducerMutator;

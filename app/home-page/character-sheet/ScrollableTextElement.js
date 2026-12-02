@@ -30,7 +30,7 @@ class ScrollableTextElement extends React.PureComponent {
 
     return (
       <g>
-        <g filter={isHovered && 'url(#sofGlow)'}>
+        <g filter={isHovered ? 'url(#sofGlow)' : undefined}>
           <path d={fillPath} fill="#fff" />
           <path d={borderPah} />
         </g>

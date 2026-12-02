@@ -151,7 +151,7 @@ export default class MenuBuilder {
         submenu: [
           {
             label: '&Open',
-            accelerator: 'Ctrl+O',
+            accelerator: 'CmdOrCtrl+O',
             click: async () => {
               const { canceled, filePaths } = await dialog.showOpenDialog(
                 this.mainWindow,
@@ -167,20 +167,21 @@ export default class MenuBuilder {
           },
           {
             label: '&Save',
-            accelerator: 'Ctrl+S',
+            accelerator: 'CmdOrCtrl+S',
             click: () => {
               this.fileManager.saveFile();
             }
           },
           {
             label: '&Save As',
+            accelerator: 'CmdOrCtrl+Shift+S',
             click: () => {
               this.fileManager.saveAs();
             }
           },
           {
             label: '&Close',
-            accelerator: 'Ctrl+W',
+            accelerator: 'CmdOrCtrl+W',
             click: () => {
               this.mainWindow.close();
             }

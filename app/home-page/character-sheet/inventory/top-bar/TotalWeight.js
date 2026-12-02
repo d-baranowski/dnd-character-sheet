@@ -41,8 +41,9 @@ export const mapStateToTotalWeight = state =>
     (accumulator, value) =>
       Object.values(value).reduce(
         (total, item) =>
-          accumulator + parseFloat(item.weight) * parseInt(item.quantity),
-        0
+          total +
+          (parseFloat(item.weight) || 0) * (parseInt(item.quantity) || 0),
+        accumulator
       ),
     0
   );

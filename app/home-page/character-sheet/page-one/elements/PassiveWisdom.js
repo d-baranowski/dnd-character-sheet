@@ -32,7 +32,7 @@ class PassiveWisdom extends React.PureComponent {
 
     return (
       <g>
-        <g filter={isHovered && 'url(#sofGlow)'}>
+        <g filter={isHovered ? 'url(#sofGlow)' : undefined}>
           <g transform="matrix(1.33333 0 0 -1.33333 0 1056)">
             <path
               id="PassiveWisdomBorder"
@@ -97,11 +97,17 @@ class PassiveWisdom extends React.PureComponent {
   }
 }
 
+// Passive Perception = 10 + Wisdom (Perception) check bonus, i.e. including
+// the Perception skill's proficiency and other bonus, plus the extra bonus
+// entered in this box's drawer.
 const mapStateToProps = state => ({
   wisdomModifier: parseInt(getAttributeValue(state, 'WisdomModifier') || 0),
-  otherBonus: parseInt(
-    getValue(state, 'perceptionBonus', 'perceptionBonus') || 0
-  )
+  otherBonus:
+    parseInt(getValue(state, 'perceptionBonus', 'perceptionBonus') || 0) +
+    parseInt(getValue(state, 'skills', 'PerceptionOtherBonus') || 0) +
+    (getValue(state, 'skills', 'PerceptionProficient')
+      ? parseInt(state.homePageReducer.classesReducer.proficiencyBonus || 0)
+      : 0)
 });
 
 const mapDispatchToProps = dispatch => ({

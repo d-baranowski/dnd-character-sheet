@@ -159,4 +159,4 @@ const mapDispatchToProps = dispatch => ({
   }
 });
 
-export default connect(() => {}, mapDispatchToProps)(SynchronizationComponent);
+export default connect(() => ({}), mapDispatchToProps)(SynchronizationComponent);
