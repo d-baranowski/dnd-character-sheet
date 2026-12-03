@@ -173,6 +173,13 @@ export default class MenuBuilder {
             }
           },
           {
+            label: 'Export &PDF…',
+            accelerator: 'CmdOrCtrl+Shift+E',
+            click: () => {
+              this.mainWindow.webContents.send('pdf:request');
+            }
+          },
+          {
             label: '&Save As',
             accelerator: 'CmdOrCtrl+Shift+S',
             click: () => {

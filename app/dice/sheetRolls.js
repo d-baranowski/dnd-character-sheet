@@ -8,7 +8,40 @@
 //
 // Shift = advantage, Alt/Option = disadvantage; otherwise the panel's mode.
 import { rollAttack, rollCheck, takeMode } from './control';
-import { isEditing, onEditing } from './editMode';
+import { isEditing, isCopying, copyValue, onEditing } from './editMode';
+import { SKILLS, abilityModifier, attacks, hitPoints, initiativeBonus, saveBonus, skillBonus } from './character';
+import { formatModifier } from './engine';
+
+// What copy mode puts on the clipboard for a tagged element.
+const valueText = tag => {
+  const [kind, ...rest] = tag.split(':');
+  const name = rest.join(':');
+  const s = document.store.getState();
+  switch (kind) {
+    case 'skill': {
+      const entry = SKILLS.find(([n]) => n === name);
+      return `${name} ${formatModifier(skillBonus(s, name, entry ? entry[1] : 'Strength'))}`;
+    }
+    case 'save':
+      return `${name} save ${formatModifier(saveBonus(s, name))}`;
+    case 'ability':
+      return `${name} ${s.attributesReducer[name] || ''} (${formatModifier(abilityModifier(s, name))})`;
+    case 'initiative':
+      return `Initiative ${formatModifier(initiativeBonus(s))}`;
+    case 'attack': {
+      const a = attacks(s).find(x => x.name === name);
+      if (!a) return name;
+      const damage = a.damageDice ? `, ${a.damageDice}${formatModifier(a.damageBonus)} ${a.damageType}`.trimEnd() : '';
+      return `${a.name}: ${formatModifier(a.toHit)} to hit${damage}`;
+    }
+    case 'hitdie': {
+      const hp = hitPoints(s);
+      return `HP ${hp.current}/${hp.max}`;
+    }
+    default:
+      return '';
+  }
+};
 
 const findTagged = (x, y) => {
   const stack = document.elementsFromPoint(x, y);
@@ -84,7 +117,8 @@ const onClick = event => {
   // Keep the sheet's own handlers (editors, drawers) from seeing this click.
   event.stopPropagation();
   event.preventDefault();
-  roll(tagged.getAttribute('data-roll'), event);
+  if (isCopying()) copyValue(valueText(tagged.getAttribute('data-roll')));
+  else roll(tagged.getAttribute('data-roll'), event);
 };
 
 // The ability boxes switch to inline editing on mousedown-outside logic and
@@ -121,7 +155,9 @@ const setHovered = (el, x, y) => {
   }
   el.classList.add('dnd-rollable-hover');
   document.body.classList.add('dnd-roll-cursor');
-  tip.textContent = describe(el.getAttribute('data-roll'));
+  tip.textContent = isCopying()
+    ? `Copy "${valueText(el.getAttribute('data-roll'))}"`
+    : describe(el.getAttribute('data-roll'));
   tip.style.left = `${x + 14}px`;
   tip.style.top = `${y + 16}px`;
   tip.classList.add('on');

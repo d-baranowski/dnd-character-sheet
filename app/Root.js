@@ -8,6 +8,7 @@ import DiceOverlay from './dice/DiceOverlay';
 import DicePanel from './dice/DicePanel';
 import ModeToggle from './dice/ModeToggle';
 import TextReader from './dice/TextReader';
+import PdfExport from './dice/PdfExport';
 
 export default class Root extends Component<Props> {
   constructor(props) {
@@ -27,6 +28,7 @@ export default class Root extends Component<Props> {
           </ConnectedRouter>
           <ModeToggle />
           <TextReader />
+          <PdfExport />
           <DicePanel />
           <DiceOverlay />
         </React.Fragment>

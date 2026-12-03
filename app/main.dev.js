@@ -10,7 +10,7 @@
  *
  * @flow
  */
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import MenuBuilder from './menu';
 import FileManager from './FileManager';
 import { startControlServer } from './controlServer';
@@ -92,6 +92,32 @@ if (autoUpdater) {
   });
   autoUpdater.on('error', err => console.error('autoUpdater:', err.message));
 }
+
+// Export the sheet to PDF: the renderer has laid out every page in its print
+// layer; print it to US Letter pages and save where the user picks.
+ipcMain.handle('export-pdf', async (event, { name } = {}) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const path = require('path');
+  const safeName = String(name || 'Character').replace(/[\\/:*?"<>|]+/g, '-');
+  const folder =
+    fileManager && fileManager.savePath ? path.dirname(fileManager.savePath) : app.getPath('documents');
+  // DND_EXPORT_PDF_TO skips the dialog (automated checks).
+  const { canceled, filePath } = process.env.DND_EXPORT_PDF_TO
+    ? { canceled: false, filePath: process.env.DND_EXPORT_PDF_TO }
+    : await dialog.showSaveDialog(win, {
+        defaultPath: path.join(folder, `${safeName}.pdf`),
+        filters: [{ name: 'PDF', extensions: ['pdf'] }]
+      });
+  if (canceled || !filePath) return { path: null };
+  const pdf = await event.sender.printToPDF({
+    pageSize: 'Letter',
+    printBackground: true,
+    margins: { marginType: 'none' },
+    preferCSSPageSize: true
+  });
+  await fs.promises.writeFile(filePath, pdf);
+  return { path: filePath };
+});
 
 // when receiving a quitAndInstall signal, quit and install the new version ;)
 ipcMain.on('quitAndInstall', () => {

@@ -13,7 +13,7 @@ import { getOpenPages, getLastOpened, keepOnly, onPagesChanged } from './deskSta
 
 // Spells(className) builds a component; build each once so it isn't remounted.
 const spellPages = {};
-const pageComponent = path => {
+export const pageComponent = path => {
   if (path === '/') return PageOne;
   if (path === '/equipment') return Inventory;
   if (path === '/background') return Background;
@@ -24,6 +24,13 @@ const pageComponent = path => {
   }
   return null;
 };
+
+export const allPages = spellClasses => ['/', '/equipment', '/background', ...spellClasses.map(c => `/spells-of-${c}`)];
+
+export const spellClassesOf = state =>
+  Object.entries(state.homePageReducer.classesReducer.classes)
+    .filter(([name, value]) => parseInt(value.level, 10) > 0 && spellSlotsPerClass[name])
+    .map(([name]) => name);
 
 /** Gives a component the open pages as a prop, kept current. */
 export const withOpenPages = Component =>
@@ -53,7 +60,7 @@ class Desk extends React.Component {
   }
 
   validPages() {
-    return ['/', '/equipment', '/background', ...this.props.spellClasses.map(c => `/spells-of-${c}`)];
+    return allPages(this.props.spellClasses);
   }
 
   render() {
@@ -86,9 +93,7 @@ class Desk extends React.Component {
 }
 
 const mapStateToProps = state => ({
-  spellClasses: Object.entries(state.homePageReducer.classesReducer.classes)
-    .filter(([name, value]) => parseInt(value.level, 10) > 0 && spellSlotsPerClass[name])
-    .map(([name]) => name)
+  spellClasses: spellClassesOf(state)
 });
 
 export default withOpenPages(connect(mapStateToProps)(Desk));

@@ -3,7 +3,7 @@ import React from 'react';
 import { insertCharacterAtPosition, removeCharacter } from './utils';
 import { limit, onlyNumbers } from './format';
 import compose from 'redux/src/compose';
-import { mayEdit, isEditing, openReader, setEditing } from '../dice/editMode';
+import { mayEdit, isEditing, isCopying, copyValue, openReader, setEditing } from '../dice/editMode';
 import { updateFormValue } from './state/actions';
 import * as ReactDOM from 'react-dom';
 
@@ -291,6 +291,10 @@ const withSimpleForm = ({
     };
 
     enterEditMode = () => {
+      if (isCopying()) {
+        copyValue(String(this.state.value).replace(/\u0081/g, '\n'));
+        return;
+      }
       // Play mode: long or multi-line text opens in the reader instead.
       if (!isEditing() && this.isLongText()) {
         openReader({

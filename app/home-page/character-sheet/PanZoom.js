@@ -2,8 +2,6 @@ import React from 'react';
 import { ReactSVGPanZoom } from 'react-svg-pan-zoom';
 import SvgFilters from '../../svg-style/SvgFilters';
 
-const remote = require('@electron/remote');
-
 export const SHEET_WIDTH = 816;
 export const SHEET_HEIGHT = 1056;
 export const PAGE_GAP = 70;
@@ -43,14 +41,16 @@ export class Canvas extends React.PureComponent {
   fitted = false;
 
   componentDidMount() {
-    this.win = remote.getCurrentWindow();
-    this.win.on('resize', this.resizeToBounds);
+    // Size from the page viewport (follows window resizes, devtools and
+    // emulated sizes alike).
+    window.addEventListener('resize', this.resizeToBounds);
     this.resizeToBounds();
     window.addEventListener('keydown', this.onKeyDown);
   }
 
   componentWillUnmount() {
-    if (this.win) this.win.removeListener('resize', this.resizeToBounds);
+    window.removeEventListener('resize', this.resizeToBounds);
+    cancelAnimationFrame(this.anim);
     if (this.container) {
       this.container.removeEventListener('wheel', this.onWheel);
     }
@@ -70,8 +70,7 @@ export class Canvas extends React.PureComponent {
 
   resizeToBounds = () => {
     setTimeout(() => {
-      if (!this.win || this.win.isDestroyed()) return;
-      const bounds = this.win.getContentBounds();
+      const bounds = { width: window.innerWidth, height: window.innerHeight };
       this.setState({ width: bounds.width, height: bounds.height }, () => {
         if (!this.fitted && this.viewer && bounds.width > 0) {
           this.fitted = true;
@@ -295,7 +294,7 @@ const PanZoom = ({ children }) => (
     {desk =>
       desk ? (
         <svg x={desk.offset} y={0} width={SHEET_WIDTH} height={SHEET_HEIGHT} overflow="visible">
-          <rect width={SHEET_WIDTH} height={SHEET_HEIGHT} fill="#fff" filter="url(#dnd-paper-shadow)" />
+          <rect width={SHEET_WIDTH} height={SHEET_HEIGHT} fill="#fff" filter={desk.print ? undefined : 'url(#dnd-paper-shadow)'} />
           {children}
         </svg>
       ) : (

@@ -4,6 +4,7 @@ import sideEffectsMiddleware from '../state/middleware/sideEffectsMiddleware';
 import DiceScene from './scene';
 import { onEvent, install, afterReveal } from './control';
 import { installSheetRolls } from './sheetRolls';
+import { copyValue } from './editMode';
 import { hitPoints } from './character';
 import * as sfx from './sounds';
 import { formatModifier } from './engine';
@@ -247,6 +248,20 @@ export default class DiceOverlay extends React.Component {
           {isD20 && result.bonus !== undefined ? ` ${formatModifier(result.bonus)}` : ''}
           {!isD20 && result.modifier ? ` ${formatModifier(result.modifier)}` : ''}
         </div>
+        <button
+          type="button"
+          className="dnd-card-copy"
+          data-tip="Copy this roll"
+          onClick={event => {
+            event.stopPropagation();
+            copyValue(result.text);
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <rect x="8" y="8" width="12" height="13" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M16 8V4.5A1.5 1.5 0 0 0 14.5 3h-9A1.5 1.5 0 0 0 4 4.5v11A1.5 1.5 0 0 0 5.5 17H8" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+        </button>
         {result.damage && !result.fumble && (
           <div className="dnd-damage">
             <span className="dnd-damage-total">{result.damage.total}</span>

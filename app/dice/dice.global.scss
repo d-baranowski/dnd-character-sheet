@@ -463,8 +463,12 @@ $paper: #fff;
 $glow: rgba(0, 186, 255, 0.35);
 $sheet-font: 'Scala Sans Offc', 'Times New Roman', Georgia, serif;
 
-.dnd-panel,
 .dnd-panel {
+  position: fixed;
+  right: 14px;
+  z-index: 40;
+  font-family: $sheet-font;
+  color: $ink;
   top: 70px;
   bottom: 46px;
   width: 280px;
@@ -1150,4 +1154,93 @@ text[data-roll].dnd-rollable-hover {
 // Closed page tabs read as paper set aside.
 nav[role='navigation'] li a span {
   transition: opacity 0.15s;
+}
+
+.dnd-card-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #c9c9c9;
+  border-radius: 3px;
+  background: #fff;
+  color: #1a1a1a;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #1a1a1a;
+    box-shadow: 0 0 8px 3px rgba(0, 186, 255, 0.35);
+  }
+}
+
+// --- PDF export -------------------------------------------------------------------
+
+.dnd-pdf-btn {
+  right: 130px;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+}
+
+.dnd-pdf-message {
+  position: fixed;
+  top: 72px;
+  right: 120px;
+  z-index: 47;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: $ink;
+  color: $paper;
+  font-family: $sheet-font;
+  font-size: 11px;
+  animation: dnd-fade-in 0.2s ease-out both;
+}
+
+// The print layer is only ever visible on paper.
+.dnd-print-root {
+  position: fixed;
+  left: -100000px;
+  top: 0;
+}
+
+@page {
+  size: letter;
+  margin: 0;
+}
+
+@media print {
+  body > *:not(.dnd-print-root) {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .dnd-print-root {
+    position: static;
+    left: auto;
+  }
+
+  .dnd-print-page {
+    width: 8.5in;
+    height: 11in;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+
+    svg {
+      display: block;
+      width: 8.5in;
+      height: 11in;
+    }
+  }
 }

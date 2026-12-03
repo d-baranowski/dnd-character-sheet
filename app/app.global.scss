@@ -84,3 +84,18 @@ foreignObject:not([width]) {
   transition: opacity ease-out 1000ms;
 }
 
+
+// The sheet is a drawing, not a document: no stray text selection when
+// clicking and dragging. Fields being typed into still select normally; use
+// Copy mode to copy values.
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  user-select: text;
+  -webkit-user-select: text;
+}
