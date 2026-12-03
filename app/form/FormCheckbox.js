@@ -9,7 +9,7 @@ class FormCheckbox extends React.PureComponent {
         <Checkbox
           label={label}
           checked={value}
-          toggle
+          className="dnd-dot-checkbox"
           onClick={(event, data) => input.onChange(data.checked)}
         />
       </Segment>

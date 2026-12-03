@@ -12,7 +12,7 @@ export default class App extends React.Component<Props> {
 
   componentDidMount() {
     // wait for an updateReady message
-    ipcRenderer.on('updateReady', function(event, text) {
+    ipcRenderer.on('updateReady', () => {
       this.setState({ updatesReady: true });
     });
   }

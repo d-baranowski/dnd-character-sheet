@@ -1,17 +1,13 @@
 {
   "name": "dnd-character-sheet",
   "productName": "dnd-character-sheet",
-  "version": "0.1.8",
+  "version": "0.2.1",
   "description": "dnd-character-sheet",
   "main": "./main.prod.js",
   "author": {
     "name": "Daniel Baranowski",
     "email": "dan@devtales.net",
     "url": "https://github.com/d-baranowski/dnd-character-sheet"
-  },
-  "scripts": {
-    "electron-rebuild": "node -r babel-register ../internals/scripts/ElectronRebuild.js",
-    "postinstall": "npm run electron-rebuild"
   },
   "license": "MIT",
   "dependencies": {}

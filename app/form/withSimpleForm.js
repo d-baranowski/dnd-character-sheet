@@ -3,6 +3,7 @@ import React from 'react';
 import { insertCharacterAtPosition, removeCharacter } from './utils';
 import { limit, onlyNumbers } from './format';
 import compose from 'redux/src/compose';
+import { mayEdit, isEditing, isCopying, copyValue, openReader, setEditing } from '../dice/editMode';
 import { updateFormValue } from './state/actions';
 import * as ReactDOM from 'react-dom';
 
@@ -284,7 +285,29 @@ const withSimpleForm = ({
       document.removeEventListener('mousedown', this.handleClick);
     };
 
+    isLongText = () => {
+      const value = String(this.state.value || '');
+      return allowLineBreak || value.indexOf('\u0081') !== -1 || value.length > 28;
+    };
+
     enterEditMode = () => {
+      if (isCopying()) {
+        copyValue(String(this.state.value).replace(/\u0081/g, '\n'));
+        return;
+      }
+      // Play mode: long or multi-line text opens in the reader instead.
+      if (!isEditing() && this.isLongText()) {
+        openReader({
+          title: label || formName.replace(/([A-Z])/g, ' $1'),
+          text: String(this.state.value).replace(/\u0081/g, '\n'),
+          onEdit: () => {
+            setEditing(true);
+            setTimeout(this.enterEditMode, 0);
+          }
+        });
+        return;
+      }
+      if (!mayEdit()) return;
       this.setState({
         editing: true
       });
@@ -333,7 +356,7 @@ const withSimpleForm = ({
           <span
             className={`${this.getCursorClass(index)}`}
             key={index}
-            dangerouslySetInnerHTML={{ __html: '&nbsp;' }}
+            dangerouslySetInnerHTML={{ __html: '&nbsp;&#8203;' }}
           />
         );
       } else if (letter == '\u0081') {

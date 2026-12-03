@@ -98,18 +98,77 @@ function createDieGeom(vertices, faces, radius, tab, af) {
   return geom;
 }
 
-function createDieMaterials(type, scale) {
+// Optional richer face finish (colors.marble): veined stone with speckles
+// and engraved-looking numbers. The hit dice menu keeps the flat original.
+function paintMarble(context, width, height, colors) {
+  const veins = colors.veinColor || 'rgba(255,255,255,0.18)';
+  const grad = context.createRadialGradient(
+    width * 0.35,
+    height * 0.3,
+    width * 0.05,
+    width / 2,
+    height / 2,
+    width * 0.75
+  );
+  grad.addColorStop(0, colors.highlightColor || 'rgba(255,255,255,0.22)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.18)');
+  context.fillStyle = grad;
+  context.fillRect(0, 0, width, height);
+  // A few long, gently wandering veins across the face.
+  context.lineCap = 'round';
+  for (let v = 0; v < 3; v += 1) {
+    context.strokeStyle = veins;
+    context.globalAlpha = 0.55 + Math.random() * 0.45;
+    context.lineWidth = 0.5 + Math.random() * 1.3;
+    context.beginPath();
+    let x = -10;
+    let y = Math.random() * height;
+    const slope = (Math.random() - 0.5) * 0.8;
+    context.moveTo(x, y);
+    while (x < width + 10) {
+      const nx = x + 12 + Math.random() * 18;
+      const ny = y + slope * (nx - x) + (Math.random() - 0.5) * 10;
+      context.quadraticCurveTo((x + nx) / 2, y + (Math.random() - 0.5) * 8, nx, ny);
+      x = nx;
+      y = ny;
+    }
+    context.stroke();
+  }
+  context.globalAlpha = 1;
+  for (let k = 0; k < 140; k += 1) {
+    context.fillStyle =
+      Math.random() < 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.1)';
+    context.fillRect(
+      Math.random() * width,
+      Math.random() * height,
+      1 + Math.random() * 2,
+      1 + Math.random() * 2
+    );
+  }
+}
+
+function drawLabel(context, text, x, y, colors) {
+  if (colors.marble) {
+    context.fillStyle = 'rgba(0,0,0,0.55)';
+    context.fillText(text, x + 1.5, y + 2);
+  }
+  context.fillStyle = colors.labelColor;
+  context.fillText(text, x, y);
+}
+
+function createDieMaterials(type, scale, colors) {
   if (type === 'd4') {
-    return createD4Materials(scale / 2, scale * 2);
+    return createD4Materials(scale / 2, scale * 2, colors);
   }
   return _createDieMaterials(
     dieInfo[type].labels,
     scale * dieInfo[type].marginFactor,
-    scale
+    scale,
+    colors
   );
 }
 
-function _createDieMaterials(faceLabels, margin, scale) {
+function _createDieMaterials(faceLabels, margin, scale, colors) {
   function createTextTexture(text) {
     if (text === undefined) {
       return null;
@@ -119,15 +178,15 @@ function _createDieMaterials(faceLabels, margin, scale) {
     const size = scale / 2;
     canvas.width = size + margin;
     canvas.height = size + margin;
-    context.font = `${size}pt Arial`;
-    context.fillStyle = defaultDieColor;
+    context.font = `${colors.marble ? 'bold ' : ''}${size}pt Arial`;
+    context.fillStyle = colors.dieColor;
     context.fillRect(0, 0, canvas.width, canvas.height);
+    if (colors.marble) paintMarble(context, canvas.width, canvas.height, colors);
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.fillStyle = defaultLabelColor;
-    context.fillText(text, canvas.width / 2, canvas.height / 2);
+    drawLabel(context, text, canvas.width / 2, canvas.height / 2, colors);
     if (text === '6' || text === '9') {
-      context.fillText('  .', canvas.width / 2, canvas.height / 2);
+      drawLabel(context, '  .', canvas.width / 2, canvas.height / 2, colors);
     }
     const texture = new THREE.Texture(canvas);
     texture.needsUpdate = true;
@@ -146,24 +205,26 @@ function _createDieMaterials(faceLabels, margin, scale) {
   return materials;
 }
 
-function createD4Materials(size, margin) {
+function createD4Materials(size, margin, colors) {
   function createD4Text(text) {
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     canvas.width = size + margin;
     canvas.height = size + margin;
-    context.font = `${size}pt Arial`;
-    context.fillStyle = defaultDieColor;
+    context.font = `${colors.marble ? 'bold ' : ''}${size}pt Arial`;
+    context.fillStyle = colors.dieColor;
     context.fillRect(0, 0, canvas.width, canvas.height);
+    if (colors.marble) paintMarble(context, canvas.width, canvas.height, colors);
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.fillStyle = defaultLabelColor;
     context.translate(0, size / 10);
     for (const i in text) {
-      context.fillText(
-        text[i],
+      drawLabel(
+        context,
+        String(text[i]),
         canvas.width / 2,
-        canvas.height / 2 - size - margin / 10
+        canvas.height / 2 - size - margin / 10,
+        colors
       );
       context.translate(canvas.width / 2, canvas.height / 2);
       context.rotate(Math.PI * 2 / 3);
@@ -415,15 +476,24 @@ const dieInfo = {
   }
 };
 
-function createDie(type, _scale) {
-  const material = new THREE.MeshFaceMaterial(createDieMaterials(type, _scale));
+// colors: optional { dieColor, labelColor } (CSS colours); defaults to the
+// original dark red with grey numbers.
+function createDie(type, _scale, colors = {}) {
+  const palette = {
+    ...colors,
+    dieColor: colors.dieColor || defaultDieColor,
+    labelColor: colors.labelColor || defaultLabelColor
+  };
+  const material = new THREE.MeshFaceMaterial(
+    createDieMaterials(type, _scale, palette)
+  );
   const geometry = createDieGeometry(type, _scale * dieInfo[type].radiusFactor);
   const die = new THREE.Mesh(geometry, material);
 
   die.userData = {
     type,
-    labelColor: defaultLabelColor,
-    dieColor: defaultDieColor
+    labelColor: palette.labelColor,
+    dieColor: palette.dieColor
   };
 
   let xRotation = 0.01;

@@ -22,12 +22,6 @@
       {
         const scripts = [];
 
-        // Dynamically insert the DLL script in development env in the
-        // renderer process
-        if (process.env.NODE_ENV === 'development') {
-          scripts.push('../dll/renderer.dev.dll.js');
-        }
-
         // Dynamically insert the bundled app script in the renderer process
         const port = process.env.PORT || 1212;
         scripts.push(
@@ -36,9 +30,12 @@
             : './dist/renderer.prod.js'
         );
 
+        // webpack-dev-server rejects cross-site no-cors script requests (403),
+        // so fetch the dev bundle in CORS mode
+        const crossOrigin = process.env.HOT ? ' crossorigin' : '';
         document.write(
           scripts
-            .map(script => `<script defer src="${script}"><\/script>`)
+            .map(script => `<script defer${crossOrigin} src="${script}"><\/script>`)
             .join('')
         );
       }

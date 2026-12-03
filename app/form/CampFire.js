@@ -1,19 +1,14 @@
 import React from 'react';
 
 const CampFire = ({ onClick }) => (
-  <div title="Long Rest">
+  <div
+    className="dnd-corner-btn dnd-campfire"
+    data-tip="Long rest: restore hit points, hit dice and spell slots"
+  >
     <svg
       id="startLongRest"
       onClick={onClick}
-      style={{
-        position: 'fixed',
-        top: 10,
-        right: 10,
-        cursor: 'pointer',
-        width: 50,
-        height: 50,
-        zIndex: 10
-      }}
+      style={{ cursor: 'pointer', width: 32, height: 32 }}
       className="fire"
       width="128.000000pt"
       height="128.000000pt"

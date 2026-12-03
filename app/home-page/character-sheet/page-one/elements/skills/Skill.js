@@ -3,6 +3,8 @@ import { modifierWithSign } from '../attributes/AttributeBox';
 
 const Skill = ({ name, attribute, transformY, value, isProficient }) => (
   <g transform={`translate(0 ${transformY})`}>
+    {/* Double-click target (see app/dice/sheetRolls.js) */}
+    <rect data-roll={`skill:${name}`} x={130} y={427} width={145} height={17} fill="transparent" />
     <g transform="matrix(1.33333 0 0 -1.33333 0 1056)">
       <path
         id="acrobaticsDot"

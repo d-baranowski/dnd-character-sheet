@@ -29,7 +29,7 @@ class ActualSlots extends React.PureComponent {
 
     return (
       <g>
-        <g filter={isHovered ? 'url(#sofGlow)' : undefined}>
+        <g className={isHovered ? 'dnd-glow on' : 'dnd-glow'}>
           <path d={fillPath} fill="#fff" />
           <g clipPath="url(#a)" transform="matrix(1.33333 0 0 -1.33333 0 1056)">
             <path d={borderPath} />

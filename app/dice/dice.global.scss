@@ -1,0 +1,1290 @@
+// Dice tray, roll result card and damage / heal effects.
+
+$gold: #f2c35b;
+$blood: #b3001b;
+
+.dnd-overlay-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  font-family: 'Scala Sans Offc', 'Times New Roman', Georgia, serif;
+}
+
+.dnd-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.42) 100%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+
+  &.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.dnd-dice-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+
+  &.on {
+    opacity: 1;
+  }
+
+  &.leaving {
+    opacity: 0;
+  }
+}
+
+// --- result card ------------------------------------------------------------
+
+.dnd-card {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  min-width: 260px;
+  padding: 16px 34px 18px;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #1a1a1a;
+  background: #fff;
+  border: 1px solid #1a1a1a;
+  border-radius: 4px;
+  // The sheet's double rule.
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px #1a1a1a, 0 16px 40px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: dnd-card-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+
+  &.leaving {
+    animation: dnd-card-out 0.35s ease-in both;
+  }
+
+  &.crit {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px #1a1a1a, 0 0 60px rgba($gold, 0.9), 0 0 140px rgba(255, 170, 40, 0.5);
+
+    .dnd-total {
+      color: #a8740a;
+      text-shadow: 0 0 16px rgba($gold, 0.9);
+    }
+  }
+
+  &.fumble {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px $blood, 0 0 50px rgba($blood, 0.55);
+    animation: dnd-card-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both, dnd-wobble 0.6s 0.4s ease-in-out;
+
+    .dnd-total {
+      color: $blood;
+    }
+  }
+}
+
+.dnd-card-label {
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #1a1a1a;
+}
+
+.dnd-badge {
+  margin-left: 8px;
+  padding: 1px 7px;
+  font-size: 10px;
+  border-radius: 3px;
+  vertical-align: 2px;
+  color: #fff;
+
+  &.advantage {
+    background: #2e7d32;
+  }
+
+  &.disadvantage {
+    background: #8e2424;
+  }
+}
+
+.dnd-banner {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  animation: dnd-banner 0.7s cubic-bezier(0.2, 1.8, 0.4, 1) both;
+
+  .crit & {
+    color: #a8740a;
+    text-shadow: 0 0 10px rgba($gold, 0.8);
+  }
+
+  .fumble & {
+    color: $blood;
+  }
+}
+
+.dnd-total {
+  font-size: 84px;
+  font-weight: bold;
+  line-height: 1;
+  margin-top: 6px;
+  animation: dnd-pop 0.5s cubic-bezier(0.2, 2, 0.4, 1) both;
+}
+
+.dnd-caption {
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.dnd-breakdown {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #444;
+}
+
+.dnd-damage {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #c9c9c9;
+  animation: dnd-fade-up 0.4s 0.35s ease-out both;
+}
+
+.dnd-damage-total {
+  font-size: 40px;
+  font-weight: bold;
+  color: #2a2468;
+}
+
+.dnd-damage-type {
+  margin-left: 8px;
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.dnd-damage-detail {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.dnd-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 620px;
+  height: 620px;
+  margin: -310px 0 0 -310px;
+  z-index: -1;
+  background: repeating-conic-gradient(rgba($gold, 0.28) 0deg 8deg, transparent 8deg 24deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 65%);
+  animation: dnd-spin 9s linear infinite, dnd-fade-in 0.6s ease-out both;
+}
+
+.dnd-sparks {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+
+  i {
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, $gold 45%, rgba($gold, 0) 70%);
+    animation: dnd-spark 1.1s var(--delay) cubic-bezier(0.1, 0.8, 0.3, 1) both;
+
+    .fumble & {
+      background: radial-gradient(circle, #fff 0%, #ff4040 45%, rgba(255, 0, 0, 0) 70%);
+    }
+  }
+}
+
+// --- damage / heal ----------------------------------------------------------
+
+.dnd-flash {
+  position: absolute;
+  inset: 0;
+
+  &.hurt,
+  &.down {
+    background: radial-gradient(ellipse at center, rgba(255, 0, 0, 0) 35%, rgba(170, 0, 10, calc(0.45 + var(--severity) * 0.45)) 100%);
+    animation: dnd-hurt-flash 0.9s ease-out both;
+  }
+
+  &.down {
+    background: radial-gradient(ellipse at center, rgba(60, 0, 0, 0.4) 0%, rgba(120, 0, 0, 0.95) 100%);
+    animation: dnd-hurt-flash 2.4s ease-out both;
+  }
+
+  &.heal {
+    background: radial-gradient(ellipse at center, rgba(120, 255, 170, 0) 40%, rgba(60, 220, 140, 0.45) 100%);
+    animation: dnd-heal-flash 1.2s ease-out both;
+  }
+}
+
+.dnd-floater {
+  position: absolute;
+  top: 38%;
+  transform: translateX(-50%);
+  font-size: 64px;
+  font-weight: bold;
+  white-space: nowrap;
+
+  &.hurt {
+    color: #ff3b3b;
+    text-shadow: 0 0 6px #000, 0 0 22px rgba(255, 0, 0, 0.85), 0 4px 0 #400;
+    animation: dnd-float-hurt 1.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  &.heal {
+    color: #7dffb0;
+    text-shadow: 0 0 6px #000, 0 0 22px rgba(60, 255, 140, 0.85);
+    animation: dnd-float-heal 1.9s ease-out both;
+  }
+}
+
+.dnd-low-hp {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 120px 30px rgba(190, 0, 0, 0.55);
+  animation: dnd-pulse 1.1s ease-in-out infinite;
+}
+
+.dnd-down {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #ffdede;
+  text-shadow: 0 0 10px #000, 0 0 30px rgba(255, 0, 0, 0.9);
+  animation: dnd-fade-in 1s ease-out both;
+
+  span {
+    display: block;
+    font-size: 54px;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+  }
+
+  small {
+    font-size: 18px;
+    letter-spacing: 3px;
+  }
+}
+
+#root svg.dnd-shake {
+  animation: dnd-shake 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+// --- keyframes ----------------------------------------------------------------
+
+@keyframes dnd-card-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 60px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes dnd-card-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 30px) scale(0.85);
+  }
+}
+
+@keyframes dnd-pop {
+  from {
+    transform: scale(0.3);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes dnd-banner {
+  from {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dnd-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dnd-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dnd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dnd-spark {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.4);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+  }
+}
+
+@keyframes dnd-wobble {
+  20%,
+  60% {
+    transform: translateX(calc(-50% - 10px)) rotate(-3deg);
+  }
+  40%,
+  80% {
+    transform: translateX(calc(-50% + 10px)) rotate(3deg);
+  }
+}
+
+@keyframes dnd-hurt-flash {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dnd-heal-flash {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dnd-float-hurt {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(2.4);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 90px) scale(0.9);
+  }
+}
+
+@keyframes dnd-float-heal {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 40px) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -110px) scale(1);
+  }
+}
+
+@keyframes dnd-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes dnd-shake {
+  10%,
+  90% {
+    transform: translate(calc(var(--shake) * -0.3), calc(var(--shake) * 0.2));
+  }
+  20%,
+  80% {
+    transform: translate(calc(var(--shake) * 0.6), calc(var(--shake) * -0.4));
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate(calc(var(--shake) * -1), calc(var(--shake) * 0.6));
+  }
+  40%,
+  60% {
+    transform: translate(var(--shake), calc(var(--shake) * -0.7));
+  }
+}
+
+// --- roll panel ---------------------------------------------------------------
+// Styled like the sheet: white paper, black ink, double rules, small caps
+// labels, and the sheet's soft blue hover glow.
+
+$ink: #1a1a1a;
+$paper: #fff;
+$glow: rgba(0, 186, 255, 0.35);
+$sheet-font: 'Scala Sans Offc', 'Times New Roman', Georgia, serif;
+
+.dnd-panel {
+  position: fixed;
+  right: 14px;
+  z-index: 40;
+  font-family: $sheet-font;
+  color: $ink;
+  top: 70px;
+  bottom: 46px;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  background: $paper;
+  border: 1px solid $ink;
+  border-radius: 4px;
+  // Double rule like the sheet's boxes.
+  box-shadow: 0 0 0 3px $paper, 0 0 0 4.5px $ink, 0 10px 28px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.dnd-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 6px;
+  border-bottom: 1px solid $ink;
+}
+
+.dnd-panel-title {
+  flex: 1;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.dnd-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #777;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.12s;
+
+  // Quiet hover: the icon darkens, no glow.
+  &:hover {
+    color: $ink;
+  }
+}
+
+.dnd-volume {
+  width: 78px;
+  accent-color: $ink;
+}
+
+.dnd-mode {
+  display: flex;
+  margin: 8px 10px 6px;
+  border: 1px solid $ink;
+  border-radius: 3px;
+  overflow: hidden;
+
+  button {
+    flex: 1;
+    padding: 4px 0;
+    border: none;
+    border-left: 1px solid $ink;
+    background: $paper;
+    color: $ink;
+    font-family: $sheet-font;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+
+    &:first-child {
+      border-left: none;
+    }
+
+    &:hover {
+      background: #eef9ff;
+    }
+
+    &.on {
+      background: $ink;
+      color: $paper;
+    }
+  }
+}
+
+.dnd-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 10px 12px;
+
+  h4 {
+    margin: 12px 0 5px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid #c9c9c9;
+    font-family: $sheet-font;
+    font-size: 9.5px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: $ink;
+  }
+}
+
+.dnd-grid {
+  display: grid;
+  gap: 4px;
+
+  &.one {
+    grid-template-columns: 1fr;
+  }
+
+  &.two {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  &.three {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  &.four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.dnd-roll-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid $ink;
+  border-radius: 3px;
+  background: $paper;
+  color: $ink;
+  font-family: $sheet-font;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.15s, transform 0.08s;
+
+  &:hover {
+    box-shadow: 0 0 12px 3px $glow;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &.die {
+    justify-content: center;
+    font-weight: bold;
+  }
+
+  &.urgent {
+    border-color: #b3001b;
+    color: #b3001b;
+    box-shadow: 0 0 12px 3px rgba(179, 0, 27, 0.35);
+  }
+
+  &.disabled {
+    opacity: 0.35;
+  }
+}
+
+.dnd-roll-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dnd-roll-bonus {
+  flex-shrink: 0;
+  min-width: 22px;
+  padding-left: 4px;
+  border-left: 1px solid #c9c9c9;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dnd-custom {
+  display: flex;
+  gap: 4px;
+  margin-top: 5px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 6px;
+    border: none;
+    border-bottom: 1px solid $ink;
+    background: transparent;
+    color: $ink;
+    font-family: $sheet-font;
+    outline: none;
+
+    &:focus {
+      box-shadow: 0 6px 10px -6px $glow;
+    }
+  }
+
+  button {
+    padding: 4px 10px;
+    border: 1px solid $ink;
+    border-radius: 3px;
+    background: $ink;
+    color: $paper;
+    font-family: $sheet-font;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+}
+
+.dnd-error {
+  margin-top: 6px;
+  color: #b3001b;
+  font-size: 11px;
+}
+
+.dnd-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #444;
+
+  li {
+    padding: 3px 0;
+    border-bottom: 1px dotted #c9c9c9;
+
+    &:first-child {
+      color: $ink;
+    }
+  }
+}
+
+// --- mouse / pencil toggle ----------------------------------------------------
+
+.dnd-mode-toggle {
+  // Top-left corner, clear of the dice and campfire buttons on the right.
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 45;
+  display: flex;
+  background: $paper;
+  border: 1px solid $ink;
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px $paper, 0 0 0 4.5px $ink, 0 6px 16px rgba(0, 0, 0, 0.3);
+  font-family: $sheet-font;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border: none;
+    background: $paper;
+    color: $ink;
+    font-family: $sheet-font;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+
+    & + button {
+      border-left: 1px solid $ink;
+    }
+
+    &:hover {
+      background: #eef9ff;
+    }
+
+    &.on {
+      background: $ink;
+      color: $paper;
+    }
+  }
+
+  &.nudge {
+    animation: dnd-nudge 0.5s ease-in-out;
+  }
+}
+
+.dnd-mode-hint {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  padding: 4px 10px;
+  white-space: nowrap;
+  background: $ink;
+  color: $paper;
+  font-size: 11px;
+  border-radius: 3px;
+  animation: dnd-fade-in 0.2s ease-out both;
+}
+
+@keyframes dnd-nudge {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+// --- click-to-roll hover --------------------------------------------------------
+
+body.dnd-roll-cursor,
+body.dnd-roll-cursor * {
+  cursor: pointer !important;
+}
+
+rect[data-roll].dnd-rollable-hover {
+  fill: rgba(0, 186, 255, 0.16);
+}
+
+g[data-roll].dnd-rollable-hover,
+text[data-roll].dnd-rollable-hover {
+  filter: drop-shadow(0 0 4px rgba(0, 186, 255, 0.85));
+}
+
+.dnd-roll-hint {
+  position: fixed;
+  z-index: 60;
+  padding: 3px 8px;
+  border: 1px solid $ink;
+  border-radius: 3px;
+  background: $paper;
+  color: $ink;
+  font-family: $sheet-font;
+  font-size: 11px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+
+  &.on {
+    opacity: 1;
+  }
+}
+
+// --- hit dice dialog ------------------------------------------------------------
+
+.dnd-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.dnd-dialog {
+  min-width: 380px;
+  padding: 10px 16px 14px;
+  background: $paper;
+  border: 1px solid $ink;
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px $paper, 0 0 0 4.5px $ink, 0 16px 40px rgba(0, 0, 0, 0.4);
+  color: $ink;
+  font-family: $sheet-font;
+  animation: dnd-card-pop 0.25s ease-out both;
+}
+
+@keyframes dnd-card-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+.dnd-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid $ink;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.dnd-hd-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px dotted #c9c9c9;
+
+  button {
+    border: 1px solid $ink;
+    border-radius: 3px;
+    background: $paper;
+    color: $ink;
+    font-family: $sheet-font;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      box-shadow: 0 0 10px 3px $glow;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+}
+
+.dnd-hd-die {
+  width: 36px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.dnd-hd-count {
+  flex: 1;
+  font-size: 13px;
+}
+
+.dnd-hd-adjust {
+  width: 26px;
+  height: 24px;
+  font-size: 15px;
+}
+
+.dnd-hd-spend {
+  padding: 4px 10px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: $ink !important;
+  color: $paper !important;
+}
+
+.dnd-dialog-note {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: #555;
+}
+
+// --- long rest prompt (campfire) ----------------------------------------------
+
+.dnd-rest-prompt {
+  position: fixed;
+  top: 70px;
+  right: 14px;
+  z-index: 48; // above the dice panel and mode toggle
+  width: 260px;
+  padding: 10px 14px 12px;
+  background: $paper;
+  border: 1px solid $ink;
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px $paper, 0 0 0 4.5px $ink, 0 12px 30px rgba(0, 0, 0, 0.4);
+  color: $ink;
+  font-family: $sheet-font;
+  // Hidden without sitting off-screen (that made the window scroll sideways).
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s;
+
+  &.on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.18s, transform 0.18s;
+  }
+
+  p {
+    margin: 6px 0 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
+
+.dnd-rest-title {
+  padding-bottom: 5px;
+  border-bottom: 1px solid $ink;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.dnd-rest-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+
+  button {
+    padding: 5px 12px;
+    border: 1px solid $ink;
+    border-radius: 3px;
+    font-family: $sheet-font;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: 0 0 10px 3px $glow;
+    }
+  }
+}
+
+.dnd-rest-no {
+  background: $paper;
+  color: $ink;
+}
+
+.dnd-rest-yes {
+  background: $ink;
+  color: $paper;
+}
+
+// --- corner buttons (long rest, dice) -----------------------------------------
+
+.dnd-corner-btn {
+  position: fixed;
+  top: 14px;
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid $ink;
+  border-radius: 4px;
+  background: $paper;
+  color: $ink;
+  box-shadow: 0 0 0 3px $paper, 0 0 0 4.5px $ink, 0 6px 16px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: 0 0 0 3px $paper, 0 0 0 4.5px $ink, 0 0 18px 6px $glow;
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+.dnd-campfire {
+  right: 14px;
+}
+
+.dnd-panel-tab {
+  right: 72px;
+}
+
+// --- tooltips -------------------------------------------------------------------
+// [data-tip] shows a paper tooltip on hover, below the element.
+
+[data-tip] {
+  position: relative;
+}
+
+.dnd-corner-btn[data-tip],
+.dnd-mode-toggle [data-tip] {
+  // fixed buttons keep their own positioning
+  position: fixed;
+}
+
+.dnd-mode-toggle [data-tip] {
+  position: relative;
+}
+
+.dnd-corner-btn[data-tip] {
+  position: fixed;
+}
+
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 70;
+  width: max-content;
+  max-width: 240px;
+  padding: 4px 9px;
+  border: 1px solid $ink;
+  border-radius: 3px;
+  background: $paper;
+  color: $ink;
+  font-family: $sheet-font;
+  font-size: 11px;
+  font-weight: normal;
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  animation: dnd-fade-in 0.15s 0.35s ease-out both;
+}
+
+.dnd-mode-toggle [data-tip]:hover::after {
+  right: auto;
+  left: 0;
+}
+
+// --- text reader ------------------------------------------------------------------
+
+.dnd-reader {
+  width: min(560px, 90vw);
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+
+  .dnd-dialog-head span {
+    text-transform: uppercase;
+  }
+}
+
+.dnd-reader-text {
+  flex: 1;
+  overflow-y: scroll; // always show the scrollbar
+  min-height: 80px;
+  padding: 4px 12px 4px 2px;
+  font-size: 15px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    border-left: 1px solid #c9c9c9;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $ink;
+    border-radius: 4px;
+  }
+}
+
+.dnd-reader-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #c9c9c9;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 14px;
+    border: 1px solid $ink;
+    border-radius: 3px;
+    background: $ink;
+    color: $paper;
+    font-family: $sheet-font;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: 0 0 10px 3px $glow;
+    }
+  }
+}
+
+// Closed page tabs read as paper set aside.
+nav[role='navigation'] li a span {
+  transition: opacity 0.15s;
+}
+
+.dnd-card-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #c9c9c9;
+  border-radius: 3px;
+  background: #fff;
+  color: #1a1a1a;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #1a1a1a;
+    box-shadow: 0 0 8px 3px rgba(0, 186, 255, 0.35);
+  }
+}
+
+// --- PDF export -------------------------------------------------------------------
+
+.dnd-pdf-btn {
+  right: 130px;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+}
+
+.dnd-pdf-message {
+  position: fixed;
+  top: 72px;
+  right: 120px;
+  z-index: 47;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: $ink;
+  color: $paper;
+  font-family: $sheet-font;
+  font-size: 11px;
+  animation: dnd-fade-in 0.2s ease-out both;
+}
+
+// The print layer is only ever visible on paper.
+.dnd-print-root {
+  position: fixed;
+  left: -100000px;
+  top: 0;
+}
+
+@page {
+  size: letter;
+  margin: 0;
+}
+
+@media print {
+  body > *:not(.dnd-print-root) {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .dnd-print-root {
+    position: static;
+    left: auto;
+  }
+
+  .dnd-print-page {
+    width: 8.5in;
+    height: 11in;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+
+    svg {
+      display: block;
+      width: 8.5in;
+      height: 11in;
+    }
+  }
+}
+
+// Mode switch: fold-away arrow and the compact (collapsed) tab.
+.dnd-mode-toggle .dnd-mode-hide {
+  padding: 5px 8px;
+  color: #6a6a6a;
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.dnd-mode-toggle.collapsed {
+
+  button {
+    gap: 4px;
+    padding: 4px 8px;
+  }
+}
+
+// --- sheet hover glow ------------------------------------------------------------
+// Replaces the SVG glow filters (which can only switch on/off) with a CSS
+// drop-shadow in the same soft blue, so the glow fades in and out.
+
+.dnd-glow {
+  filter: drop-shadow(0 0 0 rgba(0, 186, 255, 0));
+  transition: filter 0.28s ease-out;
+
+  &.on {
+    filter: drop-shadow(0 0 7px rgba(0, 186, 255, 0.45)) drop-shadow(0 0 2px rgba(0, 186, 255, 0.25));
+  }
+
+  &.hard.on {
+    filter: drop-shadow(0 0 5px rgba(0, 186, 255, 0.55)) drop-shadow(0 0 1px rgba(0, 186, 255, 0.5));
+  }
+}
+
+g[data-roll],
+text[data-roll] {
+  transition: filter 0.22s ease-out;
+}
+
+rect[data-roll] {
+  transition: fill 0.18s ease-out;
+}

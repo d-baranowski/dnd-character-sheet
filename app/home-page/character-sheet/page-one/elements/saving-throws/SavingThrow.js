@@ -2,6 +2,8 @@ import React from 'react';
 
 const SavingThrow = ({ transformY, name, isProficient, savingThrow }) => (
   <g transform={`translate(0 ${transformY})`}>
+    {/* Double-click target (see app/dice/sheetRolls.js) */}
+    <rect data-roll={`save:${name}`} x={130} y={273} width={145} height={17} fill="transparent" />
     <g transform="matrix(1.33333 0 0 -1.33333 0 1056)">
       <path
         id="dot"

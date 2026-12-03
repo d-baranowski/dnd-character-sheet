@@ -26,7 +26,7 @@ class InteractiveElement extends React.PureComponent {
 
     return (
       <g>
-        <g filter={isHovered && 'url(#sofGlow)'}>
+        <g className={isHovered ? 'dnd-glow on' : 'dnd-glow'}>
           <path d={fillPath} fill="#fff" />
           <path d={borderPah} />
         </g>

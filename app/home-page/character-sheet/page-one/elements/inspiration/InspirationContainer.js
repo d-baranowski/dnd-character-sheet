@@ -25,7 +25,7 @@ class InspirationContainer extends React.PureComponent {
 
     return (
       <g>
-        <g filter={isHovered && 'url(#sofGlow)'}>
+        <g className={isHovered ? 'dnd-glow on' : 'dnd-glow'}>
           <g transform="matrix(1.33333 0 0 -1.33333 0 1056)">
             <path
               id="InspirationBorder"

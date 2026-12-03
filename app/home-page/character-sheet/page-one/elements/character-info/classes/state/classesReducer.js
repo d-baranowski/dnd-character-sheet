@@ -1,19 +1,35 @@
 import { addClass, removeClass, setClassLevel } from './classesActions';
 
+// 5e (PHB) hit dice per class.
+export const classHitDice = {
+  Barbarian: 'd12',
+  Bard: 'd8',
+  Cleric: 'd8',
+  Druid: 'd8',
+  Fighter: 'd10',
+  Monk: 'd8',
+  Paladin: 'd10',
+  Ranger: 'd10',
+  Rogue: 'd8',
+  Sorcerer: 'd6',
+  Wizard: 'd6',
+  Warlock: 'd8'
+};
+
 const initialState = {
   classes: {
     Barbarian: { abbreviation: 'Bbn', level: 0, hitDie: 'd12' },
-    Bard: { abbreviation: 'Brd', level: 0, hitDie: 'd6' },
+    Bard: { abbreviation: 'Brd', level: 0, hitDie: 'd8' },
     Cleric: { abbreviation: 'Clr', level: 0, hitDie: 'd8' },
     Druid: { abbreviation: 'Drd', level: 0, hitDie: 'd8' },
     Fighter: { abbreviation: 'Ftr', level: 0, hitDie: 'd10' },
     Monk: { abbreviation: 'Mnk', level: 0, hitDie: 'd8' },
     Paladin: { abbreviation: 'Pal', level: 0, hitDie: 'd10' },
-    Ranger: { abbreviation: 'Rgr', level: 0, hitDie: 'd8' },
-    Rogue: { abbreviation: 'Rog', level: 0, hitDie: 'd6' },
-    Sorcerer: { abbreviation: 'Sor', level: 0, hitDie: 'd4' },
-    Wizard: { abbreviation: 'Wiz', level: 0, hitDie: 'd4' },
-    Warlock: { abbreviation: 'Wrk', level: 0, hitDie: 'd6' }
+    Ranger: { abbreviation: 'Rgr', level: 0, hitDie: 'd10' },
+    Rogue: { abbreviation: 'Rog', level: 0, hitDie: 'd8' },
+    Sorcerer: { abbreviation: 'Sor', level: 0, hitDie: 'd6' },
+    Wizard: { abbreviation: 'Wiz', level: 0, hitDie: 'd6' },
+    Warlock: { abbreviation: 'Wrk', level: 0, hitDie: 'd8' }
   },
   totalLevel: 0,
   proficiencyBonus: 0

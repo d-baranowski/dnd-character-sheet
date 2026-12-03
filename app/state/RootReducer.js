@@ -9,7 +9,10 @@ import equipmentReducer from '../home-page/character-sheet/inventory/state/equip
 import equipedReducer from '../home-page/character-sheet/inventory/state/equipedReducer';
 import spellsReducer from '../home-page/character-sheet/spells/spellsReducer';
 import attributesReducer from '../home-page/character-sheet/page-one/elements/attributes/state/attributesReducer';
-import { calculateTotalLevel } from '../home-page/character-sheet/page-one/elements/character-info/classes/state/classesReducer';
+import {
+  calculateTotalLevel,
+  classHitDice
+} from '../home-page/character-sheet/page-one/elements/character-info/classes/state/classesReducer';
 
 const combinedReducers = combineReducers({
   router,
@@ -105,8 +108,10 @@ const regainHitPoints = combinedState => {
 
 const regainSpellSlots = combinedState => {
   const isSpellSlotsValue = /.*slots|One|Two|Three|Four|Five|Six|Seven|Eight|Nine/;
+  // slotsOne..slotsNine hold the slot totals typed on the sheet; a long rest
+  // must not wipe them.
   const expendedSpellSlots = Object.keys(combinedState.myFormReducer).filter(
-    value => value.match(isSpellSlotsValue)
+    value => !value.startsWith('slots') && value.match(isSpellSlotsValue)
   );
 
   return expendedSpellSlots.reduce(
@@ -115,11 +120,36 @@ const regainSpellSlots = combinedState => {
   );
 };
 
+// Older saves carry the app's original (wrong) hit dice, e.g. Bard d6.
+const fixHitDice = loaded => {
+  const classesReducer =
+    loaded.homePageReducer && loaded.homePageReducer.classesReducer;
+  if (!classesReducer || !classesReducer.classes) return loaded;
+  const classes = Object.entries(classesReducer.classes).reduce(
+    (result, [name, value]) => ({
+      ...result,
+      [name]: classHitDice[name] ? { ...value, hitDie: classHitDice[name] } : value
+    }),
+    {}
+  );
+  return {
+    ...loaded,
+    homePageReducer: {
+      ...loaded.homePageReducer,
+      classesReducer: { ...classesReducer, classes }
+    }
+  };
+};
+
 const rootReducer = (state, action) => {
-  const combinedState = combinedReducers(state, action);
+  // savingThrows is derived by savingThrowsMutator, not a reducer slice;
+  // keep it away from combineReducers so it doesn't warn about the key.
+  const { savingThrows, ...reducerState } = state || {};
+  const combinedState = combinedReducers(state && reducerState, action);
 
   if (action.type === 'LOAD_CHARACTER') {
-    return { ...combinedState, ...JSON.parse(action.payload) };
+    const { savingThrows: ignored, ...loaded } = JSON.parse(action.payload);
+    return { ...combinedState, ...fixHitDice(loaded) };
   }
 
   if (action.type === 'LONG_REST') {

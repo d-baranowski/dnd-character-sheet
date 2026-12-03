@@ -70,10 +70,24 @@ const Attacks = ({
         DAMAGE/TYPE
       </tspan>
     </text>
-    <foreignObject x={297} y={522} width={300}>
-      <svg x={400} y={760}>
+    <foreignObject x={297} y={522} width={300} height={232}>
+      <svg width={300} height={232}>
+        {/* Full-width row hit areas for click-to-roll (dice/sheetRolls.js) */}
+        {Object.entries(attacks).map((value, index) => (
+          <rect
+            key={`hit-${value[0]}`}
+            data-roll={`attack:${value[1].name}`}
+            x={0}
+            y={index * 12 + 2}
+            width={300}
+            height={12}
+            fill="transparent"
+            onClick={() => openModal(value[0])}
+          />
+        ))}
         {Object.entries(attacks).map((value, index) => (
           <text
+            data-roll={`attack:${value[1].name}`}
             className={style.textElement}
             onClick={() => {
               openModal(value[0]);

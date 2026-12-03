@@ -23,7 +23,7 @@ export default class MenuBuilder {
 
     const template =
       process.platform === 'darwin'
-        ? this.buildDefaultTemplate()
+        ? this.buildMacTemplate()
         : this.buildDefaultTemplate();
 
     const menu = Menu.buildFromTemplate(template);
@@ -33,7 +33,7 @@ export default class MenuBuilder {
   }
 
   setupDevelopmentEnvironment() {
-    this.mainWindow.openDevTools();
+    this.mainWindow.webContents.openDevTools();
     this.mainWindow.webContents.on('context-menu', (e, props) => {
       const { x, y } = props;
 
@@ -41,11 +41,33 @@ export default class MenuBuilder {
         {
           label: 'Inspect element',
           click: () => {
-            this.mainWindow.inspectElement(x, y);
+            this.mainWindow.webContents.inspectElement(x, y);
           }
         }
       ]).popup(this.mainWindow);
     });
+  }
+
+  // macOS: the first menu is always the app menu, so File gets its own.
+  buildMacTemplate() {
+    const fileItems = this.buildDefaultTemplate()[0].submenu.map(item => ({
+      ...item,
+      label: item.label ? item.label.replace('&', '') : item.label
+    }));
+    return [
+      { role: 'appMenu' },
+      { label: 'File', submenu: fileItems },
+      { role: 'editMenu' },
+      {
+        label: 'View',
+        submenu: [
+          { role: 'togglefullscreen' },
+          { type: 'separator' },
+          { role: 'toggleDevTools', accelerator: 'Alt+Command+I' }
+        ]
+      },
+      { role: 'windowMenu' }
+    ];
   }
 
   buildDarwinTemplate() {
@@ -107,7 +129,7 @@ export default class MenuBuilder {
           label: 'Toggle Developer Tools',
           accelerator: 'Alt+Command+I',
           click: () => {
-            this.mainWindow.toggleDevTools();
+            this.mainWindow.webContents.toggleDevTools();
           }
         }
       ]
@@ -151,31 +173,44 @@ export default class MenuBuilder {
         submenu: [
           {
             label: '&Open',
-            accelerator: 'Ctrl+O',
-            click: () => {
-              const path = dialog.showOpenDialog({
-                properties: ['openFile'],
-                filters: [{ name: 'Character', extensions: ['dnd'] }]
-              });
-              this.fileManager.openFile(path);
+            accelerator: 'CmdOrCtrl+O',
+            click: async () => {
+              const { canceled, filePaths } = await dialog.showOpenDialog(
+                this.mainWindow,
+                {
+                  properties: ['openFile'],
+                  filters: [{ name: 'Character', extensions: ['dnd'] }]
+                }
+              );
+              if (!canceled) {
+                this.fileManager.openFile(filePaths);
+              }
             }
           },
           {
             label: '&Save',
-            accelerator: 'Ctrl+S',
+            accelerator: 'CmdOrCtrl+S',
             click: () => {
               this.fileManager.saveFile();
             }
           },
           {
+            label: 'Export &PDF…',
+            accelerator: 'CmdOrCtrl+Shift+E',
+            click: () => {
+              this.mainWindow.webContents.send('pdf:request');
+            }
+          },
+          {
             label: '&Save As',
+            accelerator: 'CmdOrCtrl+Shift+S',
             click: () => {
               this.fileManager.saveAs();
             }
           },
           {
             label: '&Close',
-            accelerator: 'Ctrl+W',
+            accelerator: 'CmdOrCtrl+W',
             click: () => {
               this.mainWindow.close();
             }
@@ -207,7 +242,7 @@ export default class MenuBuilder {
                   label: 'Toggle &Developer Tools',
                   accelerator: 'Alt+Ctrl+I',
                   click: () => {
-                    this.mainWindow.toggleDevTools();
+                    this.mainWindow.webContents.toggleDevTools();
                   }
                 }
               ]

@@ -33,18 +33,18 @@ class FeaturesAndTraitsDrawer extends React.PureComponent {
     return (
       <div>
         {matchingFeats.map(feat => (
-          <div style={{ marginTop: 10 }}>
+          <div className="dnd-list-row">
             <h3
               style={{ display: 'inline-block' }}
               key={feat.name}
-              className={styles.itemName}
+              className={`${styles.itemName} dnd-list-name`}
               onClick={() => this.props.openModal(feat)}
             >
               {feat.name}
             </h3>
             <svg
               onClick={() => this.props.pickSpell(feat)}
-              className={styles.addItem}
+              className={`${styles.addItem} dnd-list-add`}
               width={20}
               height={20}
             >

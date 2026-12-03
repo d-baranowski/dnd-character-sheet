@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "dnd-character-sheet": {
+      "command": "node",
+      "args": ["mcp/server.mjs"]
+    }
+  }
+}
