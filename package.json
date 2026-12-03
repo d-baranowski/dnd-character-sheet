@@ -1,7 +1,7 @@
 {
   "name": "dnd-character-sheet",
   "productName": "dnd-character-sheet",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "5e Dungeons and dragons character sheet aiming to look like the paper version.",
   "scripts": {
     "build": "concurrently \"pnpm build-main\" \"pnpm build-renderer\"",
