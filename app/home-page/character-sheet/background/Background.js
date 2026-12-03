@@ -13,6 +13,7 @@ import Weight from './top-bar/Weight';
 import Eyes from './top-bar/Eyes';
 import Skin from './top-bar/Skin';
 import Hair from './top-bar/Hair';
+import BannerName from './BannerName';
 
 const Background = () => (
   <React.Fragment>
@@ -176,18 +177,7 @@ const Background = () => (
         <Eyes />
         <Skin />
         <Hair />
-        <g>
-          <text
-            transform="rotate(1.9)"
-            fontWeight={500}
-            fontSize={30}
-            fontFamily="Scala Sans Offc"
-          >
-            <tspan y={105} x={140}>
-              Depiction
-            </tspan>
-          </text>
-        </g>
+        <BannerName />
       </PanZoom>
     </MenuDrawer>
   </React.Fragment>
