@@ -23,7 +23,7 @@ export default class MenuBuilder {
 
     const template =
       process.platform === 'darwin'
-        ? this.buildDefaultTemplate()
+        ? this.buildMacTemplate()
         : this.buildDefaultTemplate();
 
     const menu = Menu.buildFromTemplate(template);
@@ -46,6 +46,28 @@ export default class MenuBuilder {
         }
       ]).popup(this.mainWindow);
     });
+  }
+
+  // macOS: the first menu is always the app menu, so File gets its own.
+  buildMacTemplate() {
+    const fileItems = this.buildDefaultTemplate()[0].submenu.map(item => ({
+      ...item,
+      label: item.label ? item.label.replace('&', '') : item.label
+    }));
+    return [
+      { role: 'appMenu' },
+      { label: 'File', submenu: fileItems },
+      { role: 'editMenu' },
+      {
+        label: 'View',
+        submenu: [
+          { role: 'togglefullscreen' },
+          { type: 'separator' },
+          { role: 'toggleDevTools', accelerator: 'Alt+Command+I' }
+        ]
+      },
+      { role: 'windowMenu' }
+    ];
   }
 
   buildDarwinTemplate() {

@@ -1,6 +1,6 @@
 // Export every sheet page to a PDF (US Letter, one sheet per page).
 // Renders all pages into a print-only layer, then asks the main process to
-// printToPDF and save it. Triggered by the corner button or File > Export PDF.
+// printToPDF and save it. Triggered by File > Export PDF (Cmd+Shift+E).
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { connect } from 'react-redux';
@@ -10,14 +10,6 @@ import SvgFilters from '../svg-style/SvgFilters';
 import { characterName } from './character';
 
 const { ipcRenderer } = require('electron');
-
-const PdfIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-    <path d="M6 2.5h8.5L19 7v14.5H6z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    <path d="M14.5 2.5V7H19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    <path d="M12.5 10v6.5M9.8 13.8l2.7 2.7 2.7-2.7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
 
 class PdfExport extends React.Component {
   state = { printing: false, busy: false, message: '' };
@@ -74,15 +66,6 @@ class PdfExport extends React.Component {
     const { printing, busy, message } = this.state;
     return (
       <React.Fragment>
-        <button
-          type="button"
-          className="dnd-corner-btn dnd-pdf-btn"
-          onClick={this.export}
-          disabled={busy}
-          data-tip="Export the character sheet to PDF (Cmd+Shift+E)"
-        >
-          <PdfIcon />
-        </button>
         {message && <div className="dnd-pdf-message">{message}</div>}
         {printing && this.renderPrintLayer()}
       </React.Fragment>
