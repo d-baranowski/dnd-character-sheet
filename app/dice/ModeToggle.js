@@ -29,8 +29,26 @@ const MODES = [
   { id: 'copy', label: 'Copy', icon: CopyIcon, tip: 'Copy: click a value or text box to copy it, e.g. "Persuasion +7"' }
 ];
 
+const Chevron = ({ up }) => (
+  <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+    <path d={up ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const COLLAPSED_KEY = 'dnd-mode-toggle-collapsed';
+
 export default class ModeToggle extends React.Component {
-  state = { mode: getSheetMode(), message: '', messageKey: 0 };
+  state = {
+    mode: getSheetMode(),
+    message: '',
+    messageKey: 0,
+    collapsed: localStorage.getItem(COLLAPSED_KEY) === 'true'
+  };
+
+  setCollapsed = collapsed => {
+    localStorage.setItem(COLLAPSED_KEY, String(collapsed));
+    this.setState({ collapsed });
+  };
 
   componentDidMount() {
     this.off = onEditing((editing, mode) => this.setState({ mode }));
@@ -59,7 +77,25 @@ export default class ModeToggle extends React.Component {
   }
 
   render() {
-    const { mode, message, messageKey } = this.state;
+    const { mode, message, messageKey, collapsed } = this.state;
+    const hint = message && (
+      <div className="dnd-mode-hint" key={messageKey}>
+        {message}
+      </div>
+    );
+    if (collapsed) {
+      const current = MODES.find(m => m.id === mode) || MODES[0];
+      const Icon = current.icon;
+      return (
+        <div className="dnd-mode-toggle collapsed">
+          <button type="button" className="on" onClick={() => this.setCollapsed(false)} data-tip={`${current.label} mode. Click to show the modes`}>
+            <Icon />
+            <Chevron />
+          </button>
+          {hint}
+        </div>
+      );
+    }
     return (
       <div className="dnd-mode-toggle">
         {MODES.map(m => {
@@ -71,11 +107,10 @@ export default class ModeToggle extends React.Component {
             </button>
           );
         })}
-        {message && (
-          <div className="dnd-mode-hint" key={messageKey}>
-            {message}
-          </div>
-        )}
+        <button type="button" className="dnd-mode-hide" onClick={() => this.setCollapsed(true)} data-tip="Hide the mode switch">
+          <Chevron up />
+        </button>
+        {hint}
       </div>
     );
   }

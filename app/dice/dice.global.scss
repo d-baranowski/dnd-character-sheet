@@ -1244,3 +1244,22 @@ nav[role='navigation'] li a span {
     }
   }
 }
+
+// Mode switch: fold-away arrow and the compact (collapsed) tab.
+.dnd-mode-toggle .dnd-mode-hide {
+  padding: 5px 8px;
+  color: #6a6a6a;
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.dnd-mode-toggle.collapsed {
+  top: 10px;
+
+  button {
+    gap: 4px;
+    padding: 4px 8px;
+  }
+}
