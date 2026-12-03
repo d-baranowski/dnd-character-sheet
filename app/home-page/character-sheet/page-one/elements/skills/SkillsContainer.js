@@ -43,7 +43,7 @@ class SkillsContainer extends React.PureComponent {
   render() {
     return (
       <g>
-        <g filter={this.state.isHovered ? 'url(#hardGlow)' : undefined}>
+        <g className={this.state.isHovered ? 'dnd-glow hard on' : 'dnd-glow hard'}>
           <g transform="matrix(1.33333 0 0 -1.33333 0 1056)">
             <path
               id="SkillsBorder"

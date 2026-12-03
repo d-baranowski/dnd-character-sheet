@@ -141,7 +141,7 @@ class AttributeBox extends React.Component {
 
     return (
       <g transform={`translate(0 ${transformY})`} data-roll={`ability:${name}`}>
-        <g filter={isHovered ? 'url(#sofGlow)' : undefined}>
+        <g className={isHovered ? 'dnd-glow on' : 'dnd-glow'}>
           <g transform="matrix(1.33333 0 0 -1.33333 0 1056)">
             <path
               id="Fill"

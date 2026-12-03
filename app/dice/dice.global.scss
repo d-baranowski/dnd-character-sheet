@@ -1262,3 +1262,29 @@ nav[role='navigation'] li a span {
     padding: 4px 8px;
   }
 }
+
+// --- sheet hover glow ------------------------------------------------------------
+// Replaces the SVG glow filters (which can only switch on/off) with a CSS
+// drop-shadow in the same soft blue, so the glow fades in and out.
+
+.dnd-glow {
+  filter: drop-shadow(0 0 0 rgba(0, 186, 255, 0));
+  transition: filter 0.28s ease-out;
+
+  &.on {
+    filter: drop-shadow(0 0 7px rgba(0, 186, 255, 0.45)) drop-shadow(0 0 2px rgba(0, 186, 255, 0.25));
+  }
+
+  &.hard.on {
+    filter: drop-shadow(0 0 5px rgba(0, 186, 255, 0.55)) drop-shadow(0 0 1px rgba(0, 186, 255, 0.5));
+  }
+}
+
+g[data-roll],
+text[data-roll] {
+  transition: filter 0.22s ease-out;
+}
+
+rect[data-roll] {
+  transition: fill 0.18s ease-out;
+}
