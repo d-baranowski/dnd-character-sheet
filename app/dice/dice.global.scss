@@ -715,11 +715,10 @@ $sheet-font: 'Scala Sans Offc', 'Times New Roman', Georgia, serif;
 // --- mouse / pencil toggle ----------------------------------------------------
 
 .dnd-mode-toggle {
-  // Top-right row, left of the dice and campfire buttons (44px tall at
-  // top: 14px), centred on them.
+  // Top-left corner, clear of the dice and campfire buttons on the right.
   position: fixed;
-  top: 22px;
-  right: 130px;
+  top: 14px;
+  left: 14px;
   z-index: 45;
   display: flex;
   background: $paper;
@@ -764,7 +763,7 @@ $sheet-font: 'Scala Sans Offc', 'Times New Roman', Georgia, serif;
 .dnd-mode-hint {
   position: absolute;
   top: calc(100% + 10px);
-  right: 0;
+  left: 0;
   padding: 4px 10px;
   white-space: nowrap;
   background: $ink;
@@ -1082,8 +1081,8 @@ text[data-roll].dnd-rollable-hover {
 }
 
 .dnd-mode-toggle [data-tip]:hover::after {
-  right: 0;
-  left: auto;
+  right: auto;
+  left: 0;
 }
 
 // --- text reader ------------------------------------------------------------------
