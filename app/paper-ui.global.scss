@@ -69,7 +69,6 @@ $sheet-font: 'Scala Sans Offc', 'Times New Roman', Georgia, serif;
 
     &:hover {
       opacity: 1;
-      filter: drop-shadow(0 0 4px rgba(0, 186, 255, 0.9));
     }
   }
 }
@@ -240,7 +239,6 @@ textarea.ui {
 
       &:hover {
         opacity: 1;
-        filter: drop-shadow(0 0 4px rgba(0, 186, 255, 0.9));
       }
     }
   }

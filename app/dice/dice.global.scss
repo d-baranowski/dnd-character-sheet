@@ -506,15 +506,17 @@ $sheet-font: 'Scala Sans Offc', 'Times New Roman', Georgia, serif;
   height: 24px;
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: 3px;
   background: transparent;
-  color: $ink;
+  color: #777;
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
+  transition: color 0.12s;
 
+  // Quiet hover: the icon darkens, no glow.
   &:hover {
-    box-shadow: 0 0 10px 3px $glow;
+    color: $ink;
   }
 }
 
